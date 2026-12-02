@@ -10,4 +10,6 @@ urlpatterns = [
     path("", home, name="dashboard_home"),
     path("", include("accounts.urls")),
     path("students/", include("students.urls")),
+    path("trainers/", include("trainers.urls")),
+        path("courses/", include("courses.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
