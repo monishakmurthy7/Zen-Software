@@ -143,3 +143,6 @@ STATICFILES_DIRS = [BASE_DIR.parent / "static"]
 STATIC_ROOT = BASE_DIR.parent / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR.parent / "media"
+
+LOGIN_REDIRECT_URL = "dashboard_home"
+LOGOUT_REDIRECT_URL = "login"
