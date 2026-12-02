@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="m-0">Mark Attendance</h3>
+  <a href="{% url 'attendance_report' %}{% if batch %}?batch={{ batch.pk }}{% endif %}" class="btn btn-outline-primary">
+    <i class="bi bi-bar-chart"></i> View Report
+  </a>
+</div>
+
+<div class="card mb-3">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <label class="form-label">Batch</label>
+      <select name="batch" class="form-select" required>
+        <option value="">Select a batch</option>
+        {% for b in batches %}
+          <option value="{{ b.pk }}" {% if b.pk == batch.pk %}selected{% endif %}>{{ b.batch_code }} - {{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <button class="btn btn-primary w-100">Load students</button>
+    </div>
+  </form>
+</div>
+
+{% if batch %}
+<div class="card">
+  <h5 class="card-title">{{ batch.name }} <span class="text-muted fw-normal">| {{ day|date:"d M Y" }}</span></h5>
+  {% if rows %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="batch" value="{{ batch.pk }}">
+    <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>ID</th><th>Student</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.student.student_id }}</td>
+            <td>{{ r.student.user.get_full_name|default:r.student.user.username }}</td>
+            <td>
+              <input type="radio" class="btn-check" name="status_{{ r.student.pk }}" id="p{{ r.student.pk }}" value="present" {% if r.status == "present" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-success" for="p{{ r.student.pk }}">Present</label>
+
+              <input type="radio" class="btn-check" name="status_{{ r.student.pk }}" id="l{{ r.student.pk }}" value="late" {% if r.status == "late" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-warning" for="l{{ r.student.pk }}">Late</label>
+
+              <input type="radio" class="btn-check" name="status_{{ r.student.pk }}" id="a{{ r.student.pk }}" value="absent" {% if r.status == "absent" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-danger" for="a{{ r.student.pk }}">Absent</label>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check2-circle"></i> Save attendance</button>
+  </form>
+  {% else %}
+    <p class="text-muted m-0">This batch has no students yet. Add some from the Batches page (edit the batch).</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
