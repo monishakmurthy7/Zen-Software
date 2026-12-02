@@ -30,9 +30,8 @@
       <a class="nav-link {% if '/courses/' in request.path %}active{% endif %}" href="{% url 'course_list' %}"><i class="bi bi-journal-bookmark"></i> Courses</a>
       <a class="nav-link {% if '/batches/' in request.path %}active{% endif %}" href="{% url 'batch_list' %}"><i class="bi bi-collection"></i> Batches</a>
       <a class="nav-link {% if '/attendance/' in request.path %}active{% endif %}" href="{% url 'attendance_mark' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
-      <a class="nav-link" href="#"><i class="bi bi-credit-card"></i> Payments</a>
-      <a class="nav-link" href="#"><i class="bi bi-award"></i> Certificates</a>
-      <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
+      <a class="nav-link {% if '/payments/' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a>
+      <a class="nav-link {% if '/certificates/' in request.path %}active{% endif %}" href="{% url 'certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>      <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
     {% elif user.role == 'trainer' %}
       <a class="nav-link" href="#"><i class="bi bi-collection"></i> My Batches</a>
       <a class="nav-link" href="#"><i class="bi bi-calendar-check"></i> Attendance</a>

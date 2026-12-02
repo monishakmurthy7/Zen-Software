@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Certificate{% endblock %}
+{% block content %}
+<h3 class="mb-3">Delete Certificate</h3>
+
+<div class="card" style="max-width:520px;">
+  <p>Delete certificate <strong>{{ cert.certificate_no }}</strong> of {{ cert.student.user.get_full_name|default:cert.student.user.username }}?</p>
+  <p class="text-muted small">You can issue it again later. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a href="{% url 'certificate_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

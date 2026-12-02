@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Fee Dues{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="m-0">Fee Dues</h3>
+  <div class="d-flex gap-2">
+    {% if only_pending %}
+      <a href="{% url 'payment_dues' %}" class="btn btn-outline-primary">Show all students</a>
+    {% else %}
+      <a href="{% url 'payment_dues' %}?filter=pending" class="btn btn-outline-primary">Only pending</a>
+    {% endif %}
+    <a href="{% url 'payment_list' %}" class="btn btn-outline-secondary">All payments</a>
+  </div>
+</div>
+
+<div class="stats-row mb-3">
+  <div class="stat-pill"><div class="stat-icon-box icon-teal"><i class="bi bi-cash-stack"></i></div>
+    <div><div class="stat-val">₹{{ totals.total }}</div><div class="stat-lbl">Total fees</div></div></div>
+  <div class="stat-pill"><div class="stat-icon-box icon-gold"><i class="bi bi-check2-circle"></i></div>
+    <div><div class="stat-val">₹{{ totals.paid }}</div><div class="stat-lbl">Collected</div></div></div>
+  <div class="stat-pill"><div class="stat-icon-box icon-red"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-val" style="color:var(--red)">₹{{ totals.pending }}</div><div class="stat-lbl">Pending</div></div></div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead>
+        <tr><th>ID</th><th>Student</th><th>Total fee</th><th>Paid</th><th>Pending</th><th class="text-end">Action</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.student.student_id }}</td>
+          <td>{{ r.student.user.get_full_name|default:r.student.user.username }}</td>
+          <td>₹{{ r.total }}</td>
+          <td>₹{{ r.paid }}</td>
+          <td>
+            {% if r.pending > 0 %}<span class="badge text-bg-danger">₹{{ r.pending }}</span>
+            {% elif r.pending == 0 and r.total > 0 %}<span class="badge text-bg-success">Paid</span>
+            {% elif r.total == 0 %}<span class="text-muted">No batch yet</span>
+            {% else %}<span class="badge text-bg-info">Overpaid ₹{{ r.pending|cut:"-" }}</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'payment_add' %}?student={{ r.student.pk }}" class="btn btn-sm btn-primary">Record payment</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Nothing to show.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small mt-3 mb-0">Total fee = fees of all courses in the batches the student belongs to.</p>
+</div>
+{% endblock %}
