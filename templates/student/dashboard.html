@@ -1,31 +1,57 @@
 {% extends "base.html" %}
 {% block title %}My Dashboard{% endblock %}
 {% block content %}
-<div class="greeting">Hello, <span>{{ user.first_name|default:user.username }}</span></div>
-<div class="sub">
-  {% if user.student_profile %}Student ID: {{ user.student_profile.student_id }} · {% endif %}
-  Keep going, you're doing great.
-</div>
+<div class="greeting">Welcome, <span>{{ user.first_name|default:user.username }}</span></div>
+<div class="sub">Here is your progress at Zen Software.</div>
 
 <div class="stats-row">
   <div class="stat-pill">
-    <div class="stat-icon-box icon-gold"><i class="bi bi-journal-bookmark"></i></div>
-    <div><div class="stat-val">0</div><div class="stat-lbl">Courses</div></div>
+    <div class="stat-icon-box icon-teal"><i class="bi bi-collection"></i></div>
+    <div><div class="stat-val">{{ batches|length }}</div><div class="stat-lbl">My batches</div></div>
   </div>
   <div class="stat-pill">
-    <div class="stat-icon-box icon-teal"><i class="bi bi-calendar-check"></i></div>
-    <div><div class="stat-val" style="color:var(--teal)">0%</div><div class="stat-lbl">Attendance</div></div>
+    <div class="stat-icon-box icon-gold"><i class="bi bi-calendar-check"></i></div>
+    <div>
+      <div class="stat-val">{% if attendance_percent is None %}-{% else %}{{ attendance_percent }}%{% endif %}</div>
+      <div class="stat-lbl">Attendance</div>
+    </div>
   </div>
   <div class="stat-pill">
-    <div class="stat-icon-box icon-red"><i class="bi bi-journal-check"></i></div>
-    <div><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">Assignments Due</div></div>
+    <div class="stat-icon-box icon-red"><i class="bi bi-credit-card"></i></div>
+    <div><div class="stat-val" style="color:var(--red)">₹{{ pending_fee|default:0 }}</div><div class="stat-lbl">Fee pending</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-teal"><i class="bi bi-award"></i></div>
+    <div><div class="stat-val">{{ certificate_count|default:0 }}</div><div class="stat-lbl">Certificates</div></div>
   </div>
 </div>
 
-<div class="section-title">My Progress</div>
-<div class="row g-3">
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Learning Materials</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Project Progress</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Payment Status</div><p class="text-muted m-0">Coming soon</p></div></div>
+<div class="section-title">My batches</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Batch</th><th>Course</th><th>Trainer</th><th>Schedule</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>{{ b.name }}</td>
+          <td>{{ b.course.title }}</td>
+          <td>{% if b.trainer %}{{ b.trainer.user.get_full_name|default:b.trainer.user.username }}{% else %}-{% endif %}</td>
+          <td>
+            {{ b.start_date|date:"d M Y" }}{% if b.end_date %} to {{ b.end_date|date:"d M Y" }}{% endif %}
+            {% if b.timing %}<div class="small text-muted">{{ b.timing }}</div>{% endif %}
+          </td>
+          <td>
+            {% if b.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif b.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">You are not in any batch yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}

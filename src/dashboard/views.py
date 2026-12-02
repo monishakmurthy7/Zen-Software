@@ -1,11 +1,14 @@
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Sum
 from django.shortcuts import render
 
 
 @login_required
 def home(request):
-    role = "admin" if request.user.is_superuser else request.user.role
+    user = request.user
+    role = "admin" if user.is_superuser else user.role
     context = {}
+
     if role == "admin":
         from courses.models import Course
         from payments.utils import get_dues
@@ -15,4 +18,31 @@ def home(request):
         context["trainer_count"] = Trainer.objects.count()
         context["course_count"] = Course.objects.filter(is_active=True).count()
         context["pending_count"] = sum(1 for r in get_dues() if r["pending"] > 0)
+
+    elif role == "trainer":
+        from students.models import Student
+        trainer = getattr(user, "trainer_profile", None)
+        if trainer:
+            batches = trainer.batches.select_related("course").annotate(student_total=Count("students"))
+            context["trainer"] = trainer
+            context["batches"] = batches
+            context["batch_count"] = batches.count()
+            context["ongoing_count"] = batches.filter(status="ongoing").count()
+            context["student_count"] = Student.objects.filter(batches__trainer=trainer).distinct().count()
+
+    else:
+        student = getattr(user, "student_profile", None)
+        if student:
+            batches = student.batches.select_related("course", "trainer__user")
+            records = student.attendance_records.all()
+            total_days = records.count()
+            attended = records.filter(status__in=["present", "late"]).count()
+            total_fee = sum(b.course.fee for b in batches)
+            paid = student.payments.aggregate(t=Sum("amount"))["t"] or 0
+            context["student"] = student
+            context["batches"] = batches
+            context["attendance_percent"] = round(attended * 100 / total_days) if total_days else None
+            context["pending_fee"] = max(total_fee - paid, 0)
+            context["certificate_count"] = student.certificates.count()
+
     return render(request, f"{role}/dashboard.html", context)

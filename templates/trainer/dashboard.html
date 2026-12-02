@@ -2,26 +2,50 @@
 {% block title %}Trainer Dashboard{% endblock %}
 {% block content %}
 <div class="greeting">Welcome, <span>{{ user.first_name|default:user.username }}</span></div>
-<div class="sub">Your batches, attendance and submissions at a glance.</div>
+<div class="sub">Here are your batches.</div>
 
 <div class="stats-row">
   <div class="stat-pill">
-    <div class="stat-icon-box icon-gold"><i class="bi bi-collection"></i></div>
-    <div><div class="stat-val">0</div><div class="stat-lbl">My Batches</div></div>
+    <div class="stat-icon-box icon-teal"><i class="bi bi-collection"></i></div>
+    <div><div class="stat-val">{{ batch_count|default:0 }}</div><div class="stat-lbl">My batches</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-gold"><i class="bi bi-play-circle"></i></div>
+    <div><div class="stat-val">{{ ongoing_count|default:0 }}</div><div class="stat-lbl">Ongoing</div></div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-teal"><i class="bi bi-people"></i></div>
-<div class="stat-val" style="color:var(--teal)">0</div>  </div>
-  <div class="stat-pill">
-    <div class="stat-icon-box icon-red"><i class="bi bi-journal-check"></i></div>
-    <div><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">To Evaluate</div></div>
+    <div><div class="stat-val">{{ student_count|default:0 }}</div><div class="stat-lbl">My students</div></div>
   </div>
 </div>
 
-<div class="section-title">Today</div>
-<div class="row g-3">
-  <div class="col-lg-6"><div class="card tilt h-100"><div class="card-title">Today's Attendance</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-lg-6"><div class="card tilt h-100"><div class="card-title">Pending Submissions</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-12"><div class="card tilt"><div class="card-title">Project Proposals</div><p class="text-muted m-0">Coming soon</p></div></div>
+<div class="section-title">My batches</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Code</th><th>Batch</th><th>Course</th><th>Schedule</th><th>Students</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>{{ b.batch_code }}</td>
+          <td>{{ b.name }}</td>
+          <td>{{ b.course.title }}</td>
+          <td>
+            {{ b.start_date|date:"d M Y" }}{% if b.end_date %} to {{ b.end_date|date:"d M Y" }}{% endif %}
+            {% if b.timing %}<div class="small text-muted">{{ b.timing }}</div>{% endif %}
+          </td>
+          <td>{{ b.student_total }} / {{ b.capacity }}</td>
+          <td>
+            {% if b.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif b.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No batches assigned to you yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% endblock %}
