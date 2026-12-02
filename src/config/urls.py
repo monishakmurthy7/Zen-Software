@@ -16,4 +16,9 @@ urlpatterns = [
     path("attendance/", include("attendance.urls")),
     path("payments/", include("payments.urls")),
     path("certificates/", include("certificates.urls")),
+    path("assignments/", include("assignments.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+from django.conf import settings
+from django.conf.urls.static import static
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Grade submission{% endblock %}
+{% block content %}
+<div class="section-title">Grade: {{ submission.student.user.get_full_name|default:submission.student.user.username }}</div>
+<div class="card p-4" style="max-width:560px;">
+  <p class="mb-1"><strong>{{ submission.assignment.title }}</strong> (max {{ submission.assignment.max_marks }})</p>
+  <p><a href="{{ submission.file.url }}" target="_blank"><i class="bi bi-file-earmark"></i> Open submitted file</a></p>
+  {% if submission.note %}<p class="text-muted" style="white-space:pre-line;">Note: {{ submission.note }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Save marks</button>
+    <a href="{% url 'assignment_detail' submission.assignment.pk %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}
