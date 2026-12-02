@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Student{% endblock %}
+{% block content %}
+<h3 class="mb-3">Delete Student</h3>
+
+<div class="card" style="max-width:520px;">
+  <p>Are you sure you want to delete <strong>{{ student.user.get_full_name|default:student.user.username }}</strong> ({{ student.student_id }})?</p>
+  <p class="text-muted small">This also deletes their login account and cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a href="{% url 'student_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

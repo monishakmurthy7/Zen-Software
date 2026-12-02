@@ -1,8 +1,32 @@
 {% extends "base.html" %}
-
-{% block title %}Admin Dashboard{% endblock %}
-
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<h3>Admin Dashboard</h3>
-<p>Welcome, {{ user.username }}!</p>
+<div class="greeting">Welcome back, <span>{{ user.first_name|default:user.username }}</span></div>
+<div class="sub">Here's what's happening at Zen Software today.</div>
+
+<div class="stats-row">
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-gold"><i class="bi bi-people"></i></div>
+    <div><div class="stat-val">{{ student_count }}</div><div class="stat-lbl">Students</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-teal"><i class="bi bi-person-badge"></i></div>
+    <div><div class="stat-val" style="color:var(--teal)">0</div><div class="stat-lbl">Trainers</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-gold"><i class="bi bi-journal-bookmark"></i></div>
+    <div><div class="stat-val">0</div><div class="stat-lbl">Courses</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-red"><i class="bi bi-credit-card"></i></div>
+    <div><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">Pending Payments</div></div>
+  </div>
+</div>
+
+<div class="section-title">Overview</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Payment Collection</div><p class="text-muted m-0">Coming soon</p></div></div>
+  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Attendance Overview</div><p class="text-muted m-0">Coming soon</p></div></div>
+  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Project Completion</div><p class="text-muted m-0">Coming soon</p></div></div>
+</div>
 {% endblock %}

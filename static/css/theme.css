@@ -1,0 +1,191 @@
+:root {
+  --teal: #0F766E;
+  --teal-dark: #0B5C56;
+  --teal-light: #14B8A6;
+  --teal-soft: #E6F4F2;
+  --bg: #F8FAFC;
+  --ink: #1E293B;
+  --bs-primary: #0F766E;
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: #0F766E;
+  --bs-link-hover-color: #0B5C56;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+h1, h2, h3, h4, h5, .brand {
+  font-family: "Syne", sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+  --bs-offcanvas-bg: #0F766E;
+  width: 250px;
+  flex-shrink: 0;
+  min-height: 100vh;
+  background: var(--teal)!important;
+  padding: 1.25rem 0.75rem;
+}
+.sidebar .brand {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #FFFFFF;
+}
+.sidebar .brand span { color: #99F6E4; }
+.sidebar .btn-close { filter: invert(1); }
+.sidebar-section {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0.5rem 0.75rem;
+}
+.sidebar .nav-link {
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  margin-bottom: 2px;
+}
+.sidebar .nav-link i { margin-right: 0.6rem; }
+.sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+}
+.sidebar .nav-link.active {
+  background: #FFFFFF;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+/* Top bar */
+.topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+}
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--teal) !important;
+  color: #FFFFFF;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: #0F766E;
+  --bs-btn-border-color: #0F766E;
+  --bs-btn-color: #FFFFFF;
+  --bs-btn-hover-bg: #0B5C56;
+  --bs-btn-hover-border-color: #0B5C56;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-bg: #094A45;
+  --bs-btn-active-border-color: #094A45;
+  --bs-btn-active-color: #FFFFFF;
+}
+.btn-outline-primary {
+  --bs-btn-color: #0F766E;
+  --bs-btn-border-color: #0F766E;
+  --bs-btn-hover-bg: #0F766E;
+  --bs-btn-hover-border-color: #0F766E;
+  --bs-btn-hover-color: #FFFFFF;
+}
+
+/* Cards, tables, forms */
+.card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.card-header { background: var(--teal-soft); }
+.table > thead { --bs-table-bg: var(--teal-soft); }
+.form-control:focus, .form-select:focus {
+  border-color: var(--teal-light);
+  box-shadow: 0 0 0 0.2rem rgba(20, 184, 166, 0.25);
+}
+.alert-success {
+  background: var(--teal-soft);
+  border-color: #99F6E4;
+  color: var(--teal-dark);
+}
+/* Login page */
+.brand-big {
+  font-family: "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: var(--teal);
+}
+.brand-big span { color: var(--teal-light); }
+.sub { color: #64748B; }
+
+/* Extra colors used by the dashboard */
+:root { --red: #DC2626; }
+
+/* Cards get padding (dashboard cards have no inner wrapper) */
+.card { padding: 1.25rem; }
+
+/* Dashboard */
+.greeting {
+  font-family: "Syne", sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+.greeting span { color: var(--teal); }
+.sub { color: #64748B; }
+.card-title {
+  font-family: "Syne", sans-serif;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: "Syne", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+.stat-icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+.icon-teal { background: var(--teal-soft); color: var(--teal); }
+.icon-gold { background: #FEF3C7; color: #B45309; }
+.icon-red  { background: #FEE2E2; color: var(--red); }
+.stat-val {
+  font-family: "Syne", sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+.stat-lbl { color: #64748B; font-size: 0.85rem; }

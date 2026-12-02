@@ -1,0 +1,50 @@
+:root {
+  --lime: #00DD00;
+  --lime-dark: #00A800;
+  --lime-soft: #E6FFE6;
+  --ink: #0F1F0F;
+  --bs-primary: #00DD00;
+  --bs-primary-rgb: 0, 221, 0;
+  --bs-link-color: #00A800;
+  --bs-link-hover-color: #007A00;
+}
+
+body {
+  background: #FFFFFF;
+  color: var(--ink);
+}
+
+/* Sidebar and top bar */
+.sidebar, .navbar {
+  background: var(--lime) !important;
+}
+.sidebar a, .navbar a, .navbar .navbar-brand {
+  color: var(--ink) !important;
+  font-weight: 500;
+}
+.sidebar a:hover, .sidebar a.active {
+  background: #FFFFFF;
+  border-radius: 8px;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: #00DD00;
+  --bs-btn-border-color: #00DD00;
+  --bs-btn-color: #0F1F0F;
+  --bs-btn-hover-bg: #00C400;
+  --bs-btn-hover-border-color: #00C400;
+  --bs-btn-hover-color: #0F1F0F;
+  --bs-btn-active-bg: #00A800;
+  --bs-btn-active-border-color: #00A800;
+  --bs-btn-active-color: #0F1F0F;
+}
+
+/* Cards, tables, forms */
+.card { border: 1px solid var(--lime); border-radius: 12px; }
+.card-header { background: var(--lime-soft); }
+.table thead { background: var(--lime-soft); }
+.form-control:focus {
+  border-color: var(--lime);
+  box-shadow: 0 0 0 0.2rem rgba(0, 221, 0, 0.25);
+}
