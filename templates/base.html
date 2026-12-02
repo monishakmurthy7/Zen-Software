@@ -28,8 +28,7 @@
     {% if user.is_superuser or user.role == 'admin' %}
       <a class="nav-link {% if '/students/' in request.path %}active{% endif %}" href="{% url 'student_list' %}"><i class="bi bi-people"></i> Students</a>
 <a class="nav-link {% if '/courses/' in request.path %}active{% endif %}" href="{% url 'course_list' %}"><i class="bi bi-journal-bookmark"></i> Courses</a>
-      <a class="nav-link" href="#"><i class="bi bi-collection"></i> Batches</a>
-      <a class="nav-link" href="#"><i class="bi bi-calendar-check"></i> Attendance</a>
+<a class="nav-link {% if '/batches/' in request.path %}active{% endif %}" href="{% url 'batch_list' %}"><i class="bi bi-collection"></i> Batches</a>      <a class="nav-link" href="#"><i class="bi bi-calendar-check"></i> Attendance</a>
       <a class="nav-link" href="#"><i class="bi bi-credit-card"></i> Payments</a>
       <a class="nav-link" href="#"><i class="bi bi-award"></i> Certificates</a>
       <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
@@ -63,8 +62,8 @@
     </nav>
 
     <main class="p-4">
-      {% for message in messages %}
-        <div class="alert alert-success">{{ message }}</div>
+           {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}success{% endif %}">{{ message }}</div>
       {% endfor %}
       {% block content %}{% endblock %}
     </main>

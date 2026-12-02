@@ -1,3 +1,4 @@
+from django.db.models import ProtectedError
 from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
@@ -39,10 +40,14 @@ def course_edit(request, pk):
 
 
 @admin_required
+@admin_required
 def course_delete(request, pk):
     course = get_object_or_404(Course, pk=pk)
     if request.method == "POST":
-        course.delete()
-        messages.success(request, "Course deleted.")
+        try:
+            course.delete()
+            messages.success(request, "Course deleted.")
+        except ProtectedError:
+            messages.error(request, "This course has batches. Delete or change those batches first.")
         return redirect("course_list")
     return render(request, "courses/course_confirm_delete.html", {"course": course})

@@ -11,5 +11,6 @@ urlpatterns = [
     path("", include("accounts.urls")),
     path("students/", include("students.urls")),
     path("trainers/", include("trainers.urls")),
-        path("courses/", include("courses.urls")),
+    path("courses/", include("courses.urls")),
+    path("batches/", include("batches.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

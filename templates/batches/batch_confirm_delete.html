@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete Batch{% endblock %}
+{% block content %}
+<h3 class="mb-3">Delete Batch</h3>
+
+<div class="card" style="max-width:520px;">
+  <p>Are you sure you want to delete <strong>{{ batch.name }}</strong> ({{ batch.batch_code }})?</p>
+  <p class="text-muted small">The students and trainer are not deleted, only the batch. This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a href="{% url 'batch_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

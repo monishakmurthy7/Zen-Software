@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Batches{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="m-0">Batches</h3>
+  <a href="{% url 'batch_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Add Batch</a>
+</div>
+
+<form method="get" class="mb-3 d-flex gap-2">
+  <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by code, name or course">
+  <button class="btn btn-outline-primary">Search</button>
+</form>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead>
+        <tr><th>Code</th><th>Batch</th><th>Course</th><th>Trainer</th><th>Schedule</th><th>Students</th><th>Status</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>{{ b.batch_code }}</td>
+          <td>{{ b.name }}</td>
+          <td>{{ b.course.title }}</td>
+          <td>{% if b.trainer %}{{ b.trainer.user.get_full_name|default:b.trainer.user.username }}{% else %}<span class="text-muted">Not assigned</span>{% endif %}</td>
+          <td>
+            {{ b.start_date|date:"d M Y" }}{% if b.end_date %} to {{ b.end_date|date:"d M Y" }}{% endif %}
+            {% if b.timing %}<div class="small text-muted">{{ b.timing }}</div>{% endif %}
+          </td>
+          <td>{{ b.student_total }} / {{ b.capacity }}</td>
+          <td>
+            {% if b.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif b.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'batch_edit' b.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'batch_delete' b.pk %}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No batches found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
