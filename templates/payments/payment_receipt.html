@@ -5,8 +5,7 @@
   <h3 class="m-0">Receipt</h3>
   <div class="d-flex gap-2">
     <button onclick="window.print()" class="btn btn-primary"><i class="bi bi-printer"></i> Print</button>
-    <a href="{% url 'payment_list' %}" class="btn btn-outline-secondary">Back</a>
-  </div>
+    <a href="{% if user.is_superuser or user.role == 'admin' %}{% url 'payment_list' %}{% else %}{% url 'my_payments' %}{% endif %}" class="btn btn-outline-secondary">Back</a>  </div>
 </div>
 
 <div class="card" style="max-width:560px;">
