@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+{% block content %}
+<div class="section-title">My Courses</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Course</th><th>Batch</th><th>Trainer</th><th>Schedule</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>{{ b.course.title }}</td>
+          <td>{{ b.name }}<div class="small text-muted">{{ b.batch_code }}</div></td>
+          <td>{% if b.trainer %}{{ b.trainer.user.get_full_name|default:b.trainer.user.username }}{% else %}-{% endif %}</td>
+          <td>
+            {{ b.start_date|date:"d M Y" }}{% if b.end_date %} to {{ b.end_date|date:"d M Y" }}{% endif %}
+            {% if b.timing %}<div class="small text-muted">{{ b.timing }}</div>{% endif %}
+          </td>
+          <td>
+            {% if b.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif b.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">You are not in any batch yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

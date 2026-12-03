@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Payments{% endblock %}
+{% block content %}
+<div class="section-title">My Payments</div>
+
+<div class="stats-row">
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-teal"><i class="bi bi-cash-stack"></i></div>
+    <div><div class="stat-val">₹{{ total_fee }}</div><div class="stat-lbl">Total fee</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-teal"><i class="bi bi-check-circle"></i></div>
+    <div><div class="stat-val">₹{{ paid }}</div><div class="stat-lbl">Paid</div></div>
+  </div>
+  <div class="stat-pill">
+    <div class="stat-icon-box icon-red"><i class="bi bi-hourglass-split"></i></div>
+    <div><div class="stat-val" style="color:var(--red)">₹{{ pending }}</div><div class="stat-lbl">Pending</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Receipt</th><th>Date</th><th>Amount</th><th>Method</th><th></th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td>{{ p.receipt_no }}</td>
+          <td>{{ p.paid_on|date:"d M Y" }}</td>
+          <td>₹{{ p.amount }}</td>
+          <td>{{ p.get_method_display }}</td>
+          <td class="text-end"><a href="{% url 'payment_receipt' p.pk %}" class="btn btn-sm btn-outline-primary">Receipt</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

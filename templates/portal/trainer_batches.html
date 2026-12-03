@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Batches{% endblock %}
+{% block content %}
+<div class="section-title">My Batches</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Code</th><th>Batch</th><th>Course</th><th>Students</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for b in batches %}
+        <tr>
+          <td>{{ b.batch_code }}</td>
+          <td>{{ b.name }}</td>
+          <td>{{ b.course.title }}</td>
+          <td>{{ b.student_total }} / {{ b.capacity }}</td>
+          <td>
+            {% if b.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif b.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'trainer_batch_detail' b.pk %}" class="btn btn-sm btn-outline-primary">Students</a>
+            <a href="{% url 'trainer_attendance' %}?batch={{ b.pk }}" class="btn btn-sm btn-primary">Attendance</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No batches assigned to you yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

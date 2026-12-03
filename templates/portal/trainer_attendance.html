@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Mark Attendance{% endblock %}
+{% block content %}
+<div class="section-title">Mark Attendance</div>
+
+<div class="card p-3 mb-4">
+  <form method="get" class="row g-3 align-items-end">
+    <div class="col-md-6">
+      <label class="form-label">Batch</label>
+      <select name="batch" class="form-select" required>
+        <option value="">Choose a batch</option>
+        {% for b in batches %}
+        <option value="{{ b.pk }}" {% if batch and batch.pk == b.pk %}selected{% endif %}>{{ b }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}">
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary w-100">Load students</button>
+    </div>
+  </form>
+</div>
+
+{% if batch %}
+<div class="card p-3">
+  <h5>{{ batch.name }} <span class="text-muted fs-6">| {{ day|date:"d M Y" }}</span></h5>
+  <form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead><tr><th>ID</th><th>Student</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td>{{ s.student_id }}</td>
+            <td>{{ s.user.get_full_name|default:s.user.username }}</td>
+            <td>
+              <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="p{{ s.pk }}" value="present" autocomplete="off" {% if s.current == "present" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-success" for="p{{ s.pk }}">Present</label>
+              <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="l{{ s.pk }}" value="late" autocomplete="off" {% if s.current == "late" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-warning" for="l{{ s.pk }}">Late</label>
+              <input type="radio" class="btn-check" name="status_{{ s.pk }}" id="a{{ s.pk }}" value="absent" autocomplete="off" {% if s.current == "absent" %}checked{% endif %}>
+              <label class="btn btn-sm btn-outline-danger" for="a{{ s.pk }}">Absent</label>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-muted py-3">No students in this batch.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if students %}<button type="submit" class="btn btn-primary">Save attendance</button>{% endif %}
+  </form>
+</div>
+{% endif %}
+{% endblock %}

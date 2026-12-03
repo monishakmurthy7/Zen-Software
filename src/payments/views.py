@@ -2,7 +2,8 @@ from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from accounts.decorators import admin_required
 
 from .forms import PaymentForm
@@ -45,10 +46,14 @@ def payment_delete(request, pk):
         return redirect("payment_list")
     return render(request, "payments/payment_confirm_delete.html", {"payment": payment})
 
-
-@admin_required
+@login_required
 def payment_receipt(request, pk):
     payment = get_object_or_404(Payment.objects.select_related("student__user"), pk=pk)
+    user = request.user
+    is_admin = user.is_superuser or getattr(user, "role", "") == "admin"
+    is_owner = payment.student.user_id == user.pk
+    if not (is_admin or is_owner):
+        raise PermissionDenied
     return render(request, "payments/payment_receipt.html", {"payment": payment})
 
 

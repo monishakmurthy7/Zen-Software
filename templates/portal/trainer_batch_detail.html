@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ batch.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <div class="section-title m-0">{{ batch.name }}</div>
+    <div class="text-muted">{{ batch.batch_code }} &middot; {{ batch.course.title }}</div>
+  </div>
+  <div>
+    <a href="{% url 'trainer_attendance' %}?batch={{ batch.pk }}" class="btn btn-primary">Mark attendance</a>
+    <a href="{% url 'trainer_batches' %}" class="btn btn-outline-secondary">Back</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>ID</th><th>Student</th><th>Phone</th><th>Attendance</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.student.student_id }}</td>
+          <td>{{ r.student.user.get_full_name|default:r.student.user.username }}</td>
+          <td>{{ r.student.user.phone|default:"-" }}</td>
+          <td>{% if r.percent is None %}-{% else %}{{ r.percent }}% <span class="small text-muted">({{ r.total }} days)</span>{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No students in this batch yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

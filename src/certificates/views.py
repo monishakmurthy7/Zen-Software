@@ -5,6 +5,8 @@ from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.pdfgen import canvas
@@ -48,11 +50,15 @@ def certificate_delete(request, pk):
     return render(request, "certificates/certificate_confirm_delete.html", {"cert": cert})
 
 
-@admin_required
+@login_required
 def certificate_pdf(request, pk):
     cert = get_object_or_404(
         Certificate.objects.select_related("student__user", "batch__course"), pk=pk
     )
+    user = request.user
+    is_admin = user.is_superuser or getattr(user, "role", "") == "admin"
+    if not (is_admin or cert.student.user_id == user.pk):
+        raise PermissionDenied
     name = cert.student.user.get_full_name() or cert.student.user.username
     course = cert.batch.course.title
     batch = cert.batch

@@ -17,6 +17,7 @@ urlpatterns = [
     path("payments/", include("payments.urls")),
     path("certificates/", include("certificates.urls")),
     path("assignments/", include("assignments.urls")),
+    path("my/", include("dashboard.portal_urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 from django.conf import settings
 from django.conf.urls.static import static

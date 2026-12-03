@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My Attendance{% endblock %}
+{% block content %}
+<div class="section-title">My Attendance</div>
+
+<div class="row g-3 mb-4">
+  {% for s in summary %}
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="small text-muted">{{ s.batch.course.title }} &middot; {{ s.batch.name }}</div>
+      <div class="stat-val">{% if s.percent is None %}-{% else %}{{ s.percent }}%{% endif %}</div>
+      <div class="small text-muted">{{ s.attended }} of {{ s.total }} days attended</div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12 text-muted">You are not in any batch yet.</div>
+  {% endfor %}
+</div>
+
+<div class="section-title">Recent days</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead><tr><th>Date</th><th>Batch</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td>{{ r.date|date:"d M Y" }}</td>
+          <td>{{ r.batch.name }}</td>
+          <td>
+            {% if r.status == "present" %}<span class="badge text-bg-success">Present</span>
+            {% elif r.status == "late" %}<span class="badge text-bg-warning">Late</span>
+            {% else %}<span class="badge text-bg-danger">Absent</span>{% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" class="text-center text-muted py-4">No attendance marked yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
