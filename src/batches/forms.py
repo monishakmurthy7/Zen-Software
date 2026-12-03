@@ -7,8 +7,15 @@ class BatchForm(forms.ModelForm):
     class Meta:
         model = Batch
         fields = [
-            "name", "course", "trainer", "students",
-            "start_date", "end_date", "timing", "capacity", "status",
+            "name",
+            "course",
+            "trainer",
+            "students",
+            "start_date",
+            "end_date",
+            "timing",
+            "capacity",
+            "status",
         ]
         labels = {"students": "Students in this batch"}
         help_texts = {
@@ -29,10 +36,18 @@ class BatchForm(forms.ModelForm):
         self.fields["students"].label_from_instance = (
             lambda s: f"{s.student_id} - {s.user.get_full_name() or s.user.username}"
         )
-        self.fields["trainer"].queryset = self.fields["trainer"].queryset.select_related("user")
-        self.fields["students"].queryset = self.fields["students"].queryset.select_related("user")
+        self.fields["trainer"].queryset = self.fields[
+            "trainer"
+        ].queryset.select_related("user")
+        self.fields["students"].queryset = self.fields[
+            "students"
+        ].queryset.select_related("user")
         for field in self.fields.values():
-            css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+            css = (
+                "form-select"
+                if isinstance(field.widget, forms.Select)
+                else "form-control"
+            )
             field.widget.attrs.setdefault("class", css)
 
     def clean(self):
@@ -42,5 +57,8 @@ class BatchForm(forms.ModelForm):
             self.add_error("end_date", "End date cannot be before the start date.")
         students, capacity = cleaned.get("students"), cleaned.get("capacity")
         if students is not None and capacity and students.count() > capacity:
-            self.add_error("students", f"You selected {students.count()} students but capacity is {capacity}.")
+            self.add_error(
+                "students",
+                f"You selected {students.count()} students but capacity is {capacity}.",
+            )
         return cleaned

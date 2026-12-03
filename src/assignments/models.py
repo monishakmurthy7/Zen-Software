@@ -6,15 +6,20 @@ from students.models import Student
 
 
 class Assignment(models.Model):
-    batch = models.ForeignKey(Batch, on_delete=models.CASCADE, related_name="assignments")
+    batch = models.ForeignKey(
+        Batch, on_delete=models.CASCADE, related_name="assignments"
+    )
     title = models.CharField(max_length=150)
     description = models.TextField(blank=True)
     attachment = models.FileField(upload_to="assignments/", blank=True)
     due_date = models.DateField()
     max_marks = models.PositiveSmallIntegerField(default=100)
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="assignments_created",
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="assignments_created",
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -26,8 +31,12 @@ class Assignment(models.Model):
 
 
 class Submission(models.Model):
-    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="submissions")
-    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="submissions")
+    assignment = models.ForeignKey(
+        Assignment, on_delete=models.CASCADE, related_name="submissions"
+    )
+    student = models.ForeignKey(
+        Student, on_delete=models.CASCADE, related_name="submissions"
+    )
     file = models.FileField(upload_to="submissions/")
     note = models.TextField(blank=True)
     submitted_at = models.DateTimeField(auto_now=True)

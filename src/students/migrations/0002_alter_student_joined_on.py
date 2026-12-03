@@ -7,13 +7,13 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('students', '0001_initial'),
+        ("students", "0001_initial"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='student',
-            name='joined_on',
+            model_name="student",
+            name="joined_on",
             field=models.DateField(default=django.utils.timezone.localdate),
         ),
     ]

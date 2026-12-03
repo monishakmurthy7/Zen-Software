@@ -19,12 +19,16 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "form-control")
-        self.fields["full_name"].initial = self.instance.get_full_name() or self.instance.username
+        self.fields["full_name"].initial = (
+            self.instance.get_full_name() or self.instance.username
+        )
         self.fields["email"].initial = self.instance.email
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        qs = User.objects.filter(email__iexact=email) | User.objects.filter(username__iexact=email)
+        qs = User.objects.filter(email__iexact=email) | User.objects.filter(
+            username__iexact=email
+        )
         if User.objects.filter(pk=self.instance.pk).exists():
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():

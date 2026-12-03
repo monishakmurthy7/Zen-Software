@@ -8,7 +8,9 @@ from .models import Project, ProjectSubmission
 
 def style(form):
     for field in form.fields.values():
-        css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        css = (
+            "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        )
         field.widget.attrs.setdefault("class", css)
 
 
@@ -30,7 +32,10 @@ class SubmissionForm(forms.ModelForm):
     class Meta:
         model = ProjectSubmission
         fields = ["repo_url", "file", "note"]
-        labels = {"repo_url": "GitHub / project link", "file": "Project file (ZIP etc.)"}
+        labels = {
+            "repo_url": "GitHub / project link",
+            "file": "Project file (ZIP etc.)",
+        }
         widgets = {"note": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):
@@ -60,6 +65,9 @@ class ReviewForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        if cleaned.get("status") == "changes_requested" and not cleaned.get("feedback", "").strip():
+        if (
+            cleaned.get("status") == "changes_requested"
+            and not cleaned.get("feedback", "").strip()
+        ):
             self.add_error("feedback", "Tell the student what to change.")
         return cleaned

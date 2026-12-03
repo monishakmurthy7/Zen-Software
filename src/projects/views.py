@@ -50,13 +50,19 @@ def project_list(request):
     else:
         projects = qs.annotate(
             sub_count=Count("submissions", distinct=True),
-            approved_count=Count("submissions", filter=Q(submissions__status="approved"), distinct=True),
+            approved_count=Count(
+                "submissions", filter=Q(submissions__status="approved"), distinct=True
+            ),
         )
-    return render(request, "projects/project_list.html", {
-        "projects": projects,
-        "role": role,
-        "today": timezone.localdate(),
-    })
+    return render(
+        request,
+        "projects/project_list.html",
+        {
+            "projects": projects,
+            "role": role,
+            "today": timezone.localdate(),
+        },
+    )
 
 
 @staff_required
@@ -68,7 +74,9 @@ def project_create(request):
         project.save()
         messages.success(request, "Project posted.")
         return redirect("project_list")
-    return render(request, "projects/project_form.html", {"form": form, "title": "Post project"})
+    return render(
+        request, "projects/project_form.html", {"form": form, "title": "Post project"}
+    )
 
 
 @staff_required
@@ -79,7 +87,9 @@ def project_edit(request, pk):
         form.save()
         messages.success(request, "Project updated.")
         return redirect("project_detail", pk=pk)
-    return render(request, "projects/project_form.html", {"form": form, "title": "Edit project"})
+    return render(
+        request, "projects/project_form.html", {"form": form, "title": "Edit project"}
+    )
 
 
 @staff_required
@@ -101,18 +111,24 @@ def project_detail(request, pk):
     if role in ("admin", "trainer"):
         subs = {s.student_id: s for s in project.submissions.all()}
         students = project.batch.students.select_related("user")
-        context["rows"] = [{"student": st, "submission": subs.get(st.pk)} for st in students]
+        context["rows"] = [
+            {"student": st, "submission": subs.get(st.pk)} for st in students
+        ]
         context["submitted_count"] = len(subs)
         return render(request, "projects/project_detail.html", context)
 
     student = getattr(request.user, "student_profile", None)
     if student is None:
         raise PermissionDenied
-    submission = ProjectSubmission.objects.filter(project=project, student=student).first()
+    submission = ProjectSubmission.objects.filter(
+        project=project, student=student
+    ).first()
     locked = bool(submission and submission.status == ProjectSubmission.Status.APPROVED)
     form = None
     if not locked:
-        form = SubmissionForm(request.POST or None, request.FILES or None, instance=submission)
+        form = SubmissionForm(
+            request.POST or None, request.FILES or None, instance=submission
+        )
         if request.method == "POST" and form.is_valid():
             obj = form.save(commit=False)
             obj.project = project
@@ -137,4 +153,8 @@ def project_review(request, pk):
         form.save()
         messages.success(request, "Review saved.")
         return redirect("project_detail", pk=submission.project_id)
-    return render(request, "projects/project_review.html", {"form": form, "submission": submission})
+    return render(
+        request,
+        "projects/project_review.html",
+        {"form": form, "submission": submission},
+    )

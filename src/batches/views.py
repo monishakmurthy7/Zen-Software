@@ -18,7 +18,9 @@ def batch_list(request):
     )
     if q:
         batches = batches.filter(
-            Q(batch_code__icontains=q) | Q(name__icontains=q) | Q(course__title__icontains=q)
+            Q(batch_code__icontains=q)
+            | Q(name__icontains=q)
+            | Q(course__title__icontains=q)
         )
     return render(request, "batches/batch_list.html", {"batches": batches, "q": q})
 
@@ -30,7 +32,9 @@ def batch_add(request):
         form.save()
         messages.success(request, "Batch added.")
         return redirect("batch_list")
-    return render(request, "batches/batch_form.html", {"form": form, "title": "Add Batch"})
+    return render(
+        request, "batches/batch_form.html", {"form": form, "title": "Add Batch"}
+    )
 
 
 @admin_required
@@ -41,7 +45,9 @@ def batch_edit(request, pk):
         form.save()
         messages.success(request, "Batch updated.")
         return redirect("batch_list")
-    return render(request, "batches/batch_form.html", {"form": form, "title": "Edit Batch"})
+    return render(
+        request, "batches/batch_form.html", {"form": form, "title": "Edit Batch"}
+    )
 
 
 @admin_required

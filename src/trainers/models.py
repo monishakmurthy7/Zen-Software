@@ -4,9 +4,13 @@ from django.db import models
 
 class Trainer(models.Model):
     user = models.OneToOneField(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="trainer_profile"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="trainer_profile",
     )
-    trainer_id = models.CharField(max_length=20, unique=True, blank=True, editable=False)
+    trainer_id = models.CharField(
+        max_length=20, unique=True, blank=True, editable=False
+    )
     specialization = models.CharField(max_length=100)
     experience_years = models.PositiveSmallIntegerField(default=0)
     joined_on = models.DateField(auto_now_add=True)

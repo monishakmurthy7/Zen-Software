@@ -7,14 +7,23 @@ from .models import Assignment, Submission
 
 def style(form):
     for field in form.fields.values():
-        css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        css = (
+            "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+        )
         field.widget.attrs.setdefault("class", css)
 
 
 class AssignmentForm(forms.ModelForm):
     class Meta:
         model = Assignment
-        fields = ["batch", "title", "description", "attachment", "due_date", "max_marks"]
+        fields = [
+            "batch",
+            "title",
+            "description",
+            "attachment",
+            "due_date",
+            "max_marks",
+        ]
         widgets = {
             "due_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "description": forms.Textarea(attrs={"rows": 4}),

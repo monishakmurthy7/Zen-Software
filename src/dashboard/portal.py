@@ -46,6 +46,7 @@ def percent(attended, total):
 
 # ---------- STUDENT ----------
 
+
 @role_required("student")
 def my_courses(request):
     student = get_student(request)
@@ -61,16 +62,22 @@ def my_attendance(request):
     for b in student.batches.all():
         mine = [r for r in records if r.batch_id == b.pk]
         attended = sum(1 for r in mine if r.status in ("present", "late"))
-        summary.append({
-            "batch": b,
-            "total": len(mine),
-            "attended": attended,
-            "percent": percent(attended, len(mine)),
-        })
-    return render(request, "portal/my_attendance.html", {
-        "summary": summary,
-        "records": records[:60],
-    })
+        summary.append(
+            {
+                "batch": b,
+                "total": len(mine),
+                "attended": attended,
+                "percent": percent(attended, len(mine)),
+            }
+        )
+    return render(
+        request,
+        "portal/my_attendance.html",
+        {
+            "summary": summary,
+            "records": records[:60],
+        },
+    )
 
 
 @role_required("student")
@@ -80,12 +87,17 @@ def my_payments(request):
     batches = student.batches.select_related("course")
     total_fee = sum(b.course.fee for b in batches)
     paid = payments.aggregate(t=Sum("amount"))["t"] or 0
-    return render(request, "portal/my_payments.html", {
-        "payments": payments,
-        "total_fee": total_fee,
-        "paid": paid,
-        "pending": max(total_fee - paid, 0),
-    })
+    return render(
+        request,
+        "portal/my_payments.html",
+        {
+            "payments": payments,
+            "total_fee": total_fee,
+            "paid": paid,
+            "pending": max(total_fee - paid, 0),
+        },
+    )
+
 
 @role_required("student")
 def my_certificates(request):
@@ -97,12 +109,16 @@ def my_certificates(request):
     ]
     return render(request, "portal/my_certificates.html", {"rows": rows})
 
+
 # ---------- TRAINER ----------
+
 
 @role_required("trainer")
 def trainer_batches(request):
     trainer = get_trainer(request)
-    batches = trainer.batches.select_related("course").annotate(student_total=Count("students"))
+    batches = trainer.batches.select_related("course").annotate(
+        student_total=Count("students")
+    )
     return render(request, "portal/trainer_batches.html", {"batches": batches})
 
 
@@ -115,8 +131,12 @@ def trainer_batch_detail(request, pk):
     for s in batch.students.select_related("user"):
         mine = [r for r in records if r.student_id == s.pk]
         attended = sum(1 for r in mine if r.status in ("present", "late"))
-        rows.append({"student": s, "total": len(mine), "percent": percent(attended, len(mine))})
-    return render(request, "portal/trainer_batch_detail.html", {"batch": batch, "rows": rows})
+        rows.append(
+            {"student": s, "total": len(mine), "percent": percent(attended, len(mine))}
+        )
+    return render(
+        request, "portal/trainer_batch_detail.html", {"batch": batch, "rows": rows}
+    )
 
 
 @role_required("trainer")
@@ -159,10 +179,14 @@ def trainer_attendance(request):
             url = reverse("trainer_attendance")
             return redirect(f"{url}?batch={batch.pk}&date={day.isoformat()}")
 
-    return render(request, "portal/trainer_attendance.html", {
-        "batches": batches,
-        "batch": batch,
-        "students": students,
-        "day": day,
-        "today": today,
-    })
+    return render(
+        request,
+        "portal/trainer_attendance.html",
+        {
+            "batches": batches,
+            "batch": batch,
+            "students": students,
+            "day": day,
+            "today": today,
+        },
+    )

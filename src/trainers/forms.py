@@ -28,8 +28,12 @@ class TrainerForm(forms.ModelForm):
         help_texts = {"specialization": "Separate multiple skills with commas."}
 
     field_order = [
-        "full_name", "email", "phone", "password",
-        "specialization", "experience_years",
+        "full_name",
+        "email",
+        "phone",
+        "password",
+        "specialization",
+        "experience_years",
     ]
 
     def __init__(self, *args, **kwargs):
@@ -46,7 +50,9 @@ class TrainerForm(forms.ModelForm):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        qs = User.objects.filter(email__iexact=email) | User.objects.filter(username__iexact=email)
+        qs = User.objects.filter(email__iexact=email) | User.objects.filter(
+            username__iexact=email
+        )
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.user_id)
         if qs.exists():

@@ -11,8 +11,11 @@ class Project(models.Model):
     description = models.TextField(blank=True)
     deadline = models.DateField()
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
-        null=True, blank=True, related_name="projects_created",
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="projects_created",
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -29,12 +32,18 @@ class ProjectSubmission(models.Model):
         CHANGES = "changes_requested", "Needs changes"
         APPROVED = "approved", "Approved"
 
-    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="submissions")
-    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="project_submissions")
+    project = models.ForeignKey(
+        Project, on_delete=models.CASCADE, related_name="submissions"
+    )
+    student = models.ForeignKey(
+        Student, on_delete=models.CASCADE, related_name="project_submissions"
+    )
     repo_url = models.URLField(blank=True)
     file = models.FileField(upload_to="projects/", blank=True)
     note = models.TextField(blank=True)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.SUBMITTED)
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.SUBMITTED
+    )
     feedback = models.TextField(blank=True)
     submitted_at = models.DateTimeField(auto_now=True)
 

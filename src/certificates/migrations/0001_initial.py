@@ -9,23 +9,50 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('batches', '0001_initial'),
-        ('students', '0001_initial'),
+        ("batches", "0001_initial"),
+        ("students", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Certificate',
+            name="Certificate",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('certificate_no', models.CharField(blank=True, editable=False, max_length=20, unique=True)),
-                ('issued_on', models.DateField()),
-                ('batch', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='certificates', to='batches.batch')),
-                ('student', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='certificates', to='students.student')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "certificate_no",
+                    models.CharField(
+                        blank=True, editable=False, max_length=20, unique=True
+                    ),
+                ),
+                ("issued_on", models.DateField()),
+                (
+                    "batch",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="certificates",
+                        to="batches.batch",
+                    ),
+                ),
+                (
+                    "student",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="certificates",
+                        to="students.student",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-issued_on', '-id'],
-                'unique_together': {('student', 'batch')},
+                "ordering": ["-issued_on", "-id"],
+                "unique_together": {("student", "batch")},
             },
         ),
     ]

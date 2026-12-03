@@ -38,8 +38,14 @@ class StudentForm(forms.ModelForm):
         }
 
     field_order = [
-        "full_name", "email", "phone", "password", "batches",
-        "joined_on", "date_of_birth", "address",
+        "full_name",
+        "email",
+        "phone",
+        "password",
+        "batches",
+        "joined_on",
+        "date_of_birth",
+        "address",
     ]
 
     def __init__(self, *args, **kwargs):
@@ -53,12 +59,16 @@ class StudentForm(forms.ModelForm):
             self.fields["full_name"].initial = user.get_full_name() or user.username
             self.fields["email"].initial = user.email
             self.fields["phone"].initial = user.phone
-            self.fields["batches"].initial = list(self.instance.batches.values_list("pk", flat=True))
+            self.fields["batches"].initial = list(
+                self.instance.batches.values_list("pk", flat=True)
+            )
         use_dmy_dates(self)
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        qs = User.objects.filter(email__iexact=email) | User.objects.filter(username__iexact=email)
+        qs = User.objects.filter(email__iexact=email) | User.objects.filter(
+            username__iexact=email
+        )
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.user_id)
         if qs.exists():

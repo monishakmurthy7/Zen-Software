@@ -7,21 +7,36 @@ class Migration(migrations.Migration):
 
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Course',
+            name="Course",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('course_code', models.CharField(blank=True, editable=False, max_length=20, unique=True)),
-                ('title', models.CharField(max_length=150)),
-                ('description', models.TextField(blank=True)),
-                ('duration_weeks', models.PositiveSmallIntegerField(default=4)),
-                ('fee', models.DecimalField(decimal_places=2, default=0, max_digits=10)),
-                ('is_active', models.BooleanField(default=True)),
-                ('created_on', models.DateField(auto_now_add=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "course_code",
+                    models.CharField(
+                        blank=True, editable=False, max_length=20, unique=True
+                    ),
+                ),
+                ("title", models.CharField(max_length=150)),
+                ("description", models.TextField(blank=True)),
+                ("duration_weeks", models.PositiveSmallIntegerField(default=4)),
+                (
+                    "fee",
+                    models.DecimalField(decimal_places=2, default=0, max_digits=10),
+                ),
+                ("is_active", models.BooleanField(default=True)),
+                ("created_on", models.DateField(auto_now_add=True)),
             ],
         ),
     ]

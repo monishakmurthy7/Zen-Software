@@ -14,6 +14,7 @@ def home(request):
         from payments.utils import get_dues
         from students.models import Student
         from trainers.models import Trainer
+
         context["student_count"] = Student.objects.count()
         context["trainer_count"] = Trainer.objects.count()
         context["course_count"] = Course.objects.filter(is_active=True).count()
@@ -21,14 +22,19 @@ def home(request):
 
     elif role == "trainer":
         from students.models import Student
+
         trainer = getattr(user, "trainer_profile", None)
         if trainer:
-            batches = trainer.batches.select_related("course").annotate(student_total=Count("students"))
+            batches = trainer.batches.select_related("course").annotate(
+                student_total=Count("students")
+            )
             context["trainer"] = trainer
             context["batches"] = batches
             context["batch_count"] = batches.count()
             context["ongoing_count"] = batches.filter(status="ongoing").count()
-            context["student_count"] = Student.objects.filter(batches__trainer=trainer).distinct().count()
+            context["student_count"] = (
+                Student.objects.filter(batches__trainer=trainer).distinct().count()
+            )
 
     else:
         student = getattr(user, "student_profile", None)
@@ -41,7 +47,9 @@ def home(request):
             paid = student.payments.aggregate(t=Sum("amount"))["t"] or 0
             context["student"] = student
             context["batches"] = batches
-            context["attendance_percent"] = round(attended * 100 / total_days) if total_days else None
+            context["attendance_percent"] = (
+                round(attended * 100 / total_days) if total_days else None
+            )
             context["pending_fee"] = max(total_fee - paid, 0)
             context["certificate_count"] = student.certificates.count()
 

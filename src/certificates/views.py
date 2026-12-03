@@ -1,5 +1,5 @@
-from io import BytesIO
 import math
+from io import BytesIO
 
 from django.conf import settings
 from django.contrib import messages
@@ -28,21 +28,34 @@ def certificate_list(request):
     certificates = Certificate.objects.select_related("student__user", "batch__course")
     if q:
         certificates = certificates.filter(
-            Q(certificate_no__icontains=q) | Q(student__student_id__icontains=q)
-            | Q(student__user__first_name__icontains=q) | Q(student__user__last_name__icontains=q)
-            | Q(student__user__username__icontains=q) | Q(batch__course__title__icontains=q)
+            Q(certificate_no__icontains=q)
+            | Q(student__student_id__icontains=q)
+            | Q(student__user__first_name__icontains=q)
+            | Q(student__user__last_name__icontains=q)
+            | Q(student__user__username__icontains=q)
+            | Q(batch__course__title__icontains=q)
         )
-    return render(request, "certificates/certificate_list.html", {"certificates": certificates, "q": q})
+    return render(
+        request,
+        "certificates/certificate_list.html",
+        {"certificates": certificates, "q": q},
+    )
 
 
 @admin_required
 def certificate_add(request):
-    form = CertificateForm(request.POST or None, initial={"issued_on": timezone.localdate()})
+    form = CertificateForm(
+        request.POST or None, initial={"issued_on": timezone.localdate()}
+    )
     if request.method == "POST" and form.is_valid():
         cert = form.save()
         messages.success(request, f"Certificate {cert.certificate_no} issued.")
         return redirect("certificate_list")
-    return render(request, "certificates/certificate_form.html", {"form": form, "title": "Issue Certificate"})
+    return render(
+        request,
+        "certificates/certificate_form.html",
+        {"form": form, "title": "Issue Certificate"},
+    )
 
 
 @admin_required
@@ -52,17 +65,19 @@ def certificate_delete(request, pk):
         cert.delete()
         messages.success(request, "Certificate deleted.")
         return redirect("certificate_list")
-    return render(request, "certificates/certificate_confirm_delete.html", {"cert": cert})
+    return render(
+        request, "certificates/certificate_confirm_delete.html", {"cert": cert}
+    )
 
 
 # ---------- PDF helpers ----------
 # To change the colour scheme, edit only these five lines.
 
-BG = HexColor("#F4F8FC")           # page background
-ACCENT = HexColor("#3B6EA5")       # light accent (pattern, thin lines)
+BG = HexColor("#F4F8FC")  # page background
+ACCENT = HexColor("#3B6EA5")  # light accent (pattern, thin lines)
 ACCENT_DARK = HexColor("#1F3A5F")  # dark accent (border, title, logo box, seal)
-INK = HexColor("#222B38")          # body text
-GREY = HexColor("#5F6B7A")         # small labels
+INK = HexColor("#222B38")  # body text
+GREY = HexColor("#5F6B7A")  # small labels
 
 
 def _font(name, filename, fallback):
@@ -133,6 +148,7 @@ def _border(c, w, h):
 
 # ---------- Seal ----------
 
+
 def _ring_text(c, text, radius, centre_deg, font, size, clockwise=True):
     """Write text along a circle. clockwise=True for the top arc, False for the bottom arc."""
     c.setFont(font, size)
@@ -142,7 +158,10 @@ def _ring_text(c, text, radius, centre_deg, font, size, clockwise=True):
         half = math.degrees(c.stringWidth(ch, font, size) / radius) / 2
         angle += -half if clockwise else half
         c.saveState()
-        c.translate(radius * math.cos(math.radians(angle)), radius * math.sin(math.radians(angle)))
+        c.translate(
+            radius * math.cos(math.radians(angle)),
+            radius * math.sin(math.radians(angle)),
+        )
         c.rotate(angle - 90 if clockwise else angle + 90)
         c.drawCentredString(0, 0, ch)
         c.restoreState()
@@ -176,11 +195,18 @@ def _draw_seal(c, cx, cy, top_text, bottom_text, r=58, tilt=-8):
     c.setLineWidth(0.9)
     c.circle(0, 0, r - 5, stroke=1, fill=0)
     c.circle(0, 0, r - 27, stroke=1, fill=0)
-    _ring_text(c, top_text.upper(), r - 19.5, 90, "Helvetica-Bold", 10.5, clockwise=True)
-    _ring_text(c, bottom_text.upper(), r - 13, 270, "Helvetica-Bold", 7.5, clockwise=False)
+    _ring_text(
+        c, top_text.upper(), r - 19.5, 90, "Helvetica-Bold", 10.5, clockwise=True
+    )
+    _ring_text(
+        c, bottom_text.upper(), r - 13, 270, "Helvetica-Bold", 7.5, clockwise=False
+    )
     for ang in (180, 0):
         c.saveState()
-        c.translate((r - 16) * math.cos(math.radians(ang)), (r - 16) * math.sin(math.radians(ang)))
+        c.translate(
+            (r - 16) * math.cos(math.radians(ang)),
+            (r - 16) * math.sin(math.radians(ang)),
+        )
         _star(c, 0, 0, 3.2, 1.3)
         c.restoreState()
     _star(c, 0, 4, 15, 6.5)
@@ -193,7 +219,9 @@ def _grade_for(cert):
     subs = Submission.objects.filter(
         assignment__batch=cert.batch, student=cert.student, marks__isnull=False
     ).select_related("assignment")
-    pcts = [s.marks * 100 / s.assignment.max_marks for s in subs if s.assignment.max_marks]
+    pcts = [
+        s.marks * 100 / s.assignment.max_marks for s in subs if s.assignment.max_marks
+    ]
     if not pcts:
         return None
     avg = sum(pcts) / len(pcts)
@@ -204,6 +232,7 @@ def _grade_for(cert):
     if avg >= 40:
         return "Pass"
     return "Participation"
+
 
 def _poly(c, pts, colour):
     p = c.beginPath()
@@ -222,13 +251,24 @@ def _draw_z_mark(c, x, y, size, colour, bg):
     def P(pts):
         return [(x + px * s, y + py * s) for px, py in pts]
 
-    z = [(18, 100), (92, 100), (100, 86), (46, 20), (86, 20), (74, 0), (0, 0),
-         (0, 14), (54, 80), (10, 80)]
+    z = [
+        (18, 100),
+        (92, 100),
+        (100, 86),
+        (46, 20),
+        (86, 20),
+        (74, 0),
+        (0, 0),
+        (0, 14),
+        (54, 80),
+        (10, 80),
+    ]
     _poly(c, P(z), colour)
-    gap = [(-14, -10), (-6, -12), (118, 112), (110, 118)]   # cut-out around the slash
+    gap = [(-14, -10), (-6, -12), (118, 112), (110, 118)]  # cut-out around the slash
     _poly(c, P(gap), bg)
     slash = [(-12, -8), (-9, -9), (114, 114), (112, 116)]
     _poly(c, P(slash), colour)
+
 
 @login_required
 def certificate_pdf(request, pk):
@@ -283,8 +323,7 @@ def certificate_pdf(request, pk):
     c.setFont("Helvetica-Bold", 10)
     c.drawCentredString(w - 142.5, h - 91, cert.certificate_no)
 
-   
-       # Logo block
+    # Logo block
     c.setFillColor(ACCENT_DARK)
     c.roundRect(w / 2 - 80, h - 172, 160, 62, 6, fill=1, stroke=0)
     en_w = pdfmetrics.stringWidth("EN", "Helvetica-Bold", 28)
@@ -310,8 +349,18 @@ def certificate_pdf(request, pk):
     text(h - 362, name, name_font, size, INK)
     underline(h - 372, 190)
 
-    text(h - 408, f"on the {_ordinal(issued.day)} day of the month of {issued:%B}", body_italic, 15)
-    text(h - 434, f"in the year {issued.year}  for successfully completing the following course", body_italic, 15)
+    text(
+        h - 408,
+        f"on the {_ordinal(issued.day)} day of the month of {issued:%B}",
+        body_italic,
+        15,
+    )
+    text(
+        h - 434,
+        f"in the year {issued.year}  for successfully completing the following course",
+        body_italic,
+        15,
+    )
 
     text(h - 468, course.upper(), "Helvetica-Bold", 14)
     underline(h - 478, 190)

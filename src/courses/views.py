@@ -1,6 +1,5 @@
-from django.db.models import ProtectedError
 from django.contrib import messages
-from django.db.models import Q
+from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import admin_required
@@ -25,7 +24,9 @@ def course_add(request):
         form.save()
         messages.success(request, "Course added.")
         return redirect("course_list")
-    return render(request, "courses/course_form.html", {"form": form, "title": "Add Course"})
+    return render(
+        request, "courses/course_form.html", {"form": form, "title": "Add Course"}
+    )
 
 
 @admin_required
@@ -36,7 +37,9 @@ def course_edit(request, pk):
         form.save()
         messages.success(request, "Course updated.")
         return redirect("course_list")
-    return render(request, "courses/course_form.html", {"form": form, "title": "Edit Course"})
+    return render(
+        request, "courses/course_form.html", {"form": form, "title": "Edit Course"}
+    )
 
 
 @admin_required
@@ -48,6 +51,9 @@ def course_delete(request, pk):
             course.delete()
             messages.success(request, "Course deleted.")
         except ProtectedError:
-            messages.error(request, "This course has batches. Delete or change those batches first.")
+            messages.error(
+                request,
+                "This course has batches. Delete or change those batches first.",
+            )
         return redirect("course_list")
     return render(request, "courses/course_confirm_delete.html", {"course": course})

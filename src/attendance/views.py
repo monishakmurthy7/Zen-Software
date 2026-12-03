@@ -44,23 +44,36 @@ def attendance_mark(request):
                     status = request.POST.get(f"status_{s.pk}")
                     if status in valid:
                         Attendance.objects.update_or_create(
-                            batch=batch, student=s, date=day, defaults={"status": status}
+                            batch=batch,
+                            student=s,
+                            date=day,
+                            defaults={"status": status},
                         )
                 messages.success(request, "Attendance saved.")
-                return redirect(f"{reverse('attendance_mark')}?batch={batch.pk}&date={day.isoformat()}")
+                return redirect(
+                    f"{reverse('attendance_mark')}?batch={batch.pk}&date={day.isoformat()}"
+                )
 
         existing = dict(
-            Attendance.objects.filter(batch=batch, date=day).values_list("student_id", "status")
+            Attendance.objects.filter(batch=batch, date=day).values_list(
+                "student_id", "status"
+            )
         )
-        rows = [{"student": s, "status": existing.get(s.pk, "present")} for s in students]
+        rows = [
+            {"student": s, "status": existing.get(s.pk, "present")} for s in students
+        ]
 
-    return render(request, "attendance/attendance_mark.html", {
-        "batches": Batch.objects.order_by("-id"),
-        "batch": batch,
-        "day": day,
-        "today": today,
-        "rows": rows,
-    })
+    return render(
+        request,
+        "attendance/attendance_mark.html",
+        {
+            "batches": Batch.objects.order_by("-id"),
+            "batch": batch,
+            "day": day,
+            "today": today,
+            "rows": rows,
+        },
+    )
 
 
 @admin_required
@@ -70,15 +83,22 @@ def attendance_report(request):
     classes_held = 0
 
     if batch:
-        classes_held = Attendance.objects.filter(batch=batch).values("date").distinct().count()
+        classes_held = (
+            Attendance.objects.filter(batch=batch).values("date").distinct().count()
+        )
         attended_states = [Attendance.Status.PRESENT, Attendance.Status.LATE]
         students = (
             batch.students.select_related("user")
             .annotate(
-                total=Count("attendance_records", filter=Q(attendance_records__batch=batch)),
+                total=Count(
+                    "attendance_records", filter=Q(attendance_records__batch=batch)
+                ),
                 attended=Count(
                     "attendance_records",
-                    filter=Q(attendance_records__batch=batch, attendance_records__status__in=attended_states),
+                    filter=Q(
+                        attendance_records__batch=batch,
+                        attendance_records__status__in=attended_states,
+                    ),
                 ),
             )
             .order_by("student_id")
@@ -87,9 +107,13 @@ def attendance_report(request):
             s.percent = round(s.attended * 100 / s.total) if s.total else None
             rows.append(s)
 
-    return render(request, "attendance/attendance_report.html", {
-        "batches": Batch.objects.order_by("-id"),
-        "batch": batch,
-        "rows": rows,
-        "classes_held": classes_held,
-    })
+    return render(
+        request,
+        "attendance/attendance_report.html",
+        {
+            "batches": Batch.objects.order_by("-id"),
+            "batch": batch,
+            "rows": rows,
+            "classes_held": classes_held,
+        },
+    )

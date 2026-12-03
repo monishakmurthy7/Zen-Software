@@ -1,0 +1,17 @@
+﻿{% extends "base.html" %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+<div class="section-title">Chat</div>
+<div class="card" style="max-width:600px;">
+  <div class="list-group list-group-flush">
+    {% for p in partners %}
+    <a href="{% url 'chat_thread' p.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+      <span>{{ p.get_full_name|default:p.username }} <span class="text-muted small">({{ p.get_role_display }})</span></span>
+      {% if p.unread %}<span class="badge text-bg-danger">{{ p.unread }}</span>{% endif %}
+    </a>
+    {% empty %}
+    <div class="text-center text-muted py-4">Nobody to chat with yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

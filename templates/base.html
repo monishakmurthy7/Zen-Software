@@ -30,12 +30,12 @@
       <a class="nav-link {% if '/courses/' in request.path %}active{% endif %}" href="{% url 'course_list' %}"><i class="bi bi-journal-bookmark"></i> Courses</a>
       <a class="nav-link {% if '/batches/' in request.path %}active{% endif %}" href="{% url 'batch_list' %}"><i class="bi bi-collection"></i> Batches</a>
       <a class="nav-link {% if '/attendance/' in request.path %}active{% endif %}" href="{% url 'attendance_mark' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
-      <a class="nav-link {% if '/assignments/' in request.path %}active{% endif %}" href="{% url 'assignment_list' %}"><i class="bi bi-journal-check"></i> Assignments</a>
-      <a class="nav-link {% if '/projects/' in request.path %}active{% endif %}" href="{% url 'project_list' %}"><i class="bi bi-kanban"></i> Projects</a>
       <a class="nav-link {% if '/payments/' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a>
       <a class="nav-link {% if '/certificates/' in request.path %}active{% endif %}" href="{% url 'certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
+            <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
       <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
     {% elif user.role == 'trainer' %}
+          <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
       <a class="nav-link {% if request.path == '/my/batches/' %}active{% endif %}" href="{% url 'trainer_batches' %}"><i class="bi bi-collection"></i> My Batches</a>
       <a class="nav-link {% if '/my/mark-attendance/' in request.path %}active{% endif %}" href="{% url 'trainer_attendance' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
       <a class="nav-link {% if '/assignments/' in request.path %}active{% endif %}" href="{% url 'assignment_list' %}"><i class="bi bi-journal-check"></i> Assignments</a>
@@ -55,7 +55,29 @@
     <nav class="topbar d-flex align-items-center px-3 py-2">
       <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="bi bi-list"></i></button>
       <div class="ms-auto d-flex align-items-center gap-3">
-              <a href="{% url 'profile' %}" class="d-flex align-items-center gap-2 text-decoration-none" style="color:inherit;">
+
+        <!-- Notification bell -->
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary btn-sm position-relative" type="button" data-bs-toggle="dropdown" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span id="bellCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-0" style="width:340px;max-width:92vw;">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+              <strong>Notifications</strong>
+              <form method="post" action="{% url 'notification_read_all' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-link btn-sm p-0">Mark all read</button>
+              </form>
+            </div>
+            <div id="bellList" style="max-height:320px;overflow:auto;">
+              <div class="text-muted small p-3">Loading...</div>
+            </div>
+            <a href="{% url 'notification_list' %}" class="dropdown-item text-center small py-2 border-top">View all</a>
+          </div>
+        </div>
+
+        <a href="{% url 'profile' %}" class="d-flex align-items-center gap-2 text-decoration-none" style="color:inherit;">
           {% if user.photo %}
             <img src="{{ user.photo.url }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
           {% else %}
@@ -88,6 +110,52 @@ document.addEventListener("input", function (e) {
   else if (d.length > 2) out = d.slice(0, 2) + "-" + d.slice(2);
   e.target.value = out;
 });
+</script>
+<script>
+(function () {
+  var count = document.getElementById("bellCount");
+  var list = document.getElementById("bellList");
+  if (!count || !list) return;
+
+  function render(d) {
+    if (d.unread > 0) {
+      count.textContent = d.unread > 99 ? "99+" : d.unread;
+      count.classList.remove("d-none");
+    } else {
+      count.classList.add("d-none");
+    }
+    list.innerHTML = "";
+    if (!d.items.length) {
+      var empty = document.createElement("div");
+      empty.className = "text-muted small p-3";
+      empty.textContent = "No notifications yet.";
+      list.appendChild(empty);
+      return;
+    }
+    d.items.forEach(function (n) {
+      var a = document.createElement("a");
+      a.href = n.url;
+      a.className = "dropdown-item py-2" + (n.read ? " text-muted" : " fw-semibold");
+      a.style.whiteSpace = "normal";
+      a.textContent = n.message;
+      var t = document.createElement("div");
+      t.className = "small text-muted fw-normal";
+      t.textContent = n.time;
+      a.appendChild(t);
+      list.appendChild(a);
+    });
+  }
+
+  function load() {
+    fetch("{% url 'notification_api' %}", { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) render(d); })
+      .catch(function () {});
+  }
+
+  load();
+  setInterval(load, 30000);
+})();
 </script>
 </body>
 </html>

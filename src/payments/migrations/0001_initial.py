@@ -9,23 +9,55 @@ class Migration(migrations.Migration):
     initial = True
 
     dependencies = [
-        ('students', '0001_initial'),
+        ("students", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Payment',
+            name="Payment",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('receipt_no', models.CharField(blank=True, editable=False, max_length=20, unique=True)),
-                ('amount', models.DecimalField(decimal_places=2, max_digits=10)),
-                ('paid_on', models.DateField()),
-                ('method', models.CharField(choices=[('cash', 'Cash'), ('upi', 'UPI'), ('card', 'Card'), ('bank', 'Bank transfer')], default='cash', max_length=10)),
-                ('note', models.CharField(blank=True, max_length=200)),
-                ('student', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='payments', to='students.student')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                (
+                    "receipt_no",
+                    models.CharField(
+                        blank=True, editable=False, max_length=20, unique=True
+                    ),
+                ),
+                ("amount", models.DecimalField(decimal_places=2, max_digits=10)),
+                ("paid_on", models.DateField()),
+                (
+                    "method",
+                    models.CharField(
+                        choices=[
+                            ("cash", "Cash"),
+                            ("upi", "UPI"),
+                            ("card", "Card"),
+                            ("bank", "Bank transfer"),
+                        ],
+                        default="cash",
+                        max_length=10,
+                    ),
+                ),
+                ("note", models.CharField(blank=True, max_length=200)),
+                (
+                    "student",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="payments",
+                        to="students.student",
+                    ),
+                ),
             ],
             options={
-                'ordering': ['-paid_on', '-id'],
+                "ordering": ["-paid_on", "-id"],
             },
         ),
     ]

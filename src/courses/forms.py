@@ -7,7 +7,11 @@ class CourseForm(forms.ModelForm):
     class Meta:
         model = Course
         fields = ["title", "description", "duration_weeks", "fee", "is_active"]
-        labels = {"duration_weeks": "Duration (weeks)", "fee": "Fee (₹)", "is_active": "Active"}
+        labels = {
+            "duration_weeks": "Duration (weeks)",
+            "fee": "Fee (₹)",
+            "is_active": "Active",
+        }
         widgets = {"description": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, **kwargs):

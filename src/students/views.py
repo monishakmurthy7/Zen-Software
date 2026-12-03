@@ -14,8 +14,10 @@ def student_list(request):
     students = Student.objects.select_related("user").order_by("-id")
     if q:
         students = students.filter(
-            Q(student_id__icontains=q) | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q) | Q(user__email__icontains=q)
+            Q(student_id__icontains=q)
+            | Q(user__first_name__icontains=q)
+            | Q(user__last_name__icontains=q)
+            | Q(user__email__icontains=q)
             | Q(user__username__icontains=q)
         )
     return render(request, "students/student_list.html", {"students": students, "q": q})
@@ -28,7 +30,9 @@ def student_add(request):
         form.save()
         messages.success(request, "Student added.")
         return redirect("student_list")
-    return render(request, "students/student_form.html", {"form": form, "title": "Add Student"})
+    return render(
+        request, "students/student_form.html", {"form": form, "title": "Add Student"}
+    )
 
 
 @admin_required
@@ -39,7 +43,9 @@ def student_edit(request, pk):
         form.save()
         messages.success(request, "Student updated.")
         return redirect("student_list")
-    return render(request, "students/student_form.html", {"form": form, "title": "Edit Student"})
+    return render(
+        request, "students/student_form.html", {"form": form, "title": "Edit Student"}
+    )
 
 
 @admin_required

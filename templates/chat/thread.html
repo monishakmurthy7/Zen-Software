@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="{% url 'chat_home' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <div class="section-title m-0">{{ other.get_full_name|default:other.username }}</div>
+</div>
+<div class="card" style="max-width:760px;">
+  <div id="chatBox" class="p-3" style="height:420px;overflow:auto;">
+    {% for m in chat_messages %}
+    <div class="d-flex mb-2 {% if m.sender_id == user.pk %}justify-content-end{% endif %}">
+      <div class="px-3 py-2 rounded-3 {% if m.sender_id == user.pk %}bg-primary text-white{% else %}bg-body-secondary{% endif %}" style="max-width:75%;">
+        <div style="white-space:pre-line;">{{ m.body }}</div>
+        <div class="small opacity-75">{{ m.created_at|date:"d M, H:i" }}</div>
+      </div>
+    </div>
+    {% empty %}
+    <div id="chatEmpty" class="text-muted text-center">No messages yet. Say hi!</div>
+    {% endfor %}
+  </div>
+  <form method="post" class="d-flex gap-2 p-3 border-top">
+    {% csrf_token %}
+    <input name="body" class="form-control" maxlength="2000" autocomplete="off" placeholder="Type a message" required>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</div>
+<script>
+(function () {
+  var box = document.getElementById("chatBox");
+  var last = {{ last_id }};
+  box.scrollTop = box.scrollHeight;
+
+  function add(m) {
+    var row = document.createElement("div");
+    row.className = "d-flex mb-2" + (m.mine ? " justify-content-end" : "");
+    var bubble = document.createElement("div");
+    bubble.className = "px-3 py-2 rounded-3 " + (m.mine ? "bg-primary text-white" : "bg-body-secondary");
+    bubble.style.maxWidth = "75%";
+    var text = document.createElement("div");
+    text.style.whiteSpace = "pre-line";
+    text.textContent = m.body;
+    var time = document.createElement("div");
+    time.className = "small opacity-75";
+    time.textContent = m.time;
+    bubble.appendChild(text);
+    bubble.appendChild(time);
+    row.appendChild(bubble);
+    box.appendChild(row);
+  }
+
+  function poll() {
+    fetch("{% url 'chat_poll' other.pk %}?after=" + last, { credentials: "same-origin" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.items.length) return;
+        var empty = document.getElementById("chatEmpty");
+        if (empty) empty.remove();
+        d.items.forEach(function (m) { add(m); last = m.id; });
+        box.scrollTop = box.scrollHeight;
+      })
+      .catch(function () {});
+  }
+  setInterval(poll, 4000);
+})();
+</script>
+{% endblock %}

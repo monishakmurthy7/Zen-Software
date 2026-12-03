@@ -49,34 +49,53 @@ def assignment_list(request):
             a.my_submission = mine.get(a.pk)
     else:
         assignments = qs.annotate(sub_count=Count("submissions", distinct=True))
-    return render(request, "assignments/assignment_list.html", {
-        "assignments": assignments,
-        "role": role,
-        "today": timezone.localdate(),
-    })
+    return render(
+        request,
+        "assignments/assignment_list.html",
+        {
+            "assignments": assignments,
+            "role": role,
+            "today": timezone.localdate(),
+        },
+    )
 
 
 @staff_required
 def assignment_create(request):
-    form = AssignmentForm(request.POST or None, request.FILES or None, user=request.user)
+    form = AssignmentForm(
+        request.POST or None, request.FILES or None, user=request.user
+    )
     if request.method == "POST" and form.is_valid():
         assignment = form.save(commit=False)
         assignment.created_by = request.user
         assignment.save()
         messages.success(request, "Assignment posted.")
         return redirect("assignment_list")
-    return render(request, "assignments/assignment_form.html", {"form": form, "title": "Post assignment"})
+    return render(
+        request,
+        "assignments/assignment_form.html",
+        {"form": form, "title": "Post assignment"},
+    )
 
 
 @staff_required
 def assignment_edit(request, pk):
     assignment = get_object_or_404(visible_assignments(request.user), pk=pk)
-    form = AssignmentForm(request.POST or None, request.FILES or None, instance=assignment, user=request.user)
+    form = AssignmentForm(
+        request.POST or None,
+        request.FILES or None,
+        instance=assignment,
+        user=request.user,
+    )
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Assignment updated.")
         return redirect("assignment_detail", pk=pk)
-    return render(request, "assignments/assignment_form.html", {"form": form, "title": "Edit assignment"})
+    return render(
+        request,
+        "assignments/assignment_form.html",
+        {"form": form, "title": "Edit assignment"},
+    )
 
 
 @staff_required
@@ -86,7 +105,11 @@ def assignment_delete(request, pk):
         assignment.delete()
         messages.success(request, "Assignment deleted.")
         return redirect("assignment_list")
-    return render(request, "assignments/assignment_confirm_delete.html", {"assignment": assignment})
+    return render(
+        request,
+        "assignments/assignment_confirm_delete.html",
+        {"assignment": assignment},
+    )
 
 
 @login_required
@@ -98,18 +121,24 @@ def assignment_detail(request, pk):
     if role in ("admin", "trainer"):
         subs = {s.student_id: s for s in assignment.submissions.all()}
         students = assignment.batch.students.select_related("user")
-        context["rows"] = [{"student": st, "submission": subs.get(st.pk)} for st in students]
+        context["rows"] = [
+            {"student": st, "submission": subs.get(st.pk)} for st in students
+        ]
         context["submitted_count"] = len(subs)
         return render(request, "assignments/assignment_detail.html", context)
 
     student = getattr(request.user, "student_profile", None)
     if student is None:
         raise PermissionDenied
-    submission = Submission.objects.filter(assignment=assignment, student=student).first()
+    submission = Submission.objects.filter(
+        assignment=assignment, student=student
+    ).first()
     locked = bool(submission and submission.is_graded)
     form = None
     if not locked:
-        form = SubmissionForm(request.POST or None, request.FILES or None, instance=submission)
+        form = SubmissionForm(
+            request.POST or None, request.FILES or None, instance=submission
+        )
         if request.method == "POST" and form.is_valid():
             obj = form.save(commit=False)
             obj.assignment = assignment
@@ -123,12 +152,20 @@ def assignment_detail(request, pk):
 
 @staff_required
 def grade_submission(request, pk):
-    submission = get_object_or_404(Submission.objects.select_related("assignment", "student__user"), pk=pk)
-    if not visible_assignments(request.user).filter(pk=submission.assignment_id).exists():
+    submission = get_object_or_404(
+        Submission.objects.select_related("assignment", "student__user"), pk=pk
+    )
+    if (
+        not visible_assignments(request.user)
+        .filter(pk=submission.assignment_id)
+        .exists()
+    ):
         raise PermissionDenied
     form = GradeForm(request.POST or None, instance=submission)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Marks saved.")
         return redirect("assignment_detail", pk=submission.assignment_id)
-    return render(request, "assignments/grade_form.html", {"form": form, "submission": submission})
+    return render(
+        request, "assignments/grade_form.html", {"form": form, "submission": submission}
+    )

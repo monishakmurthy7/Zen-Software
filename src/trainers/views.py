@@ -14,9 +14,12 @@ def trainer_list(request):
     trainers = Trainer.objects.select_related("user").order_by("-id")
     if q:
         trainers = trainers.filter(
-            Q(trainer_id__icontains=q) | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q) | Q(user__email__icontains=q)
-            | Q(user__username__icontains=q) | Q(specialization__icontains=q)
+            Q(trainer_id__icontains=q)
+            | Q(user__first_name__icontains=q)
+            | Q(user__last_name__icontains=q)
+            | Q(user__email__icontains=q)
+            | Q(user__username__icontains=q)
+            | Q(specialization__icontains=q)
         )
     return render(request, "trainers/trainer_list.html", {"trainers": trainers, "q": q})
 
@@ -28,7 +31,9 @@ def trainer_add(request):
         form.save()
         messages.success(request, "Trainer added.")
         return redirect("trainer_list")
-    return render(request, "trainers/trainer_form.html", {"form": form, "title": "Add Trainer"})
+    return render(
+        request, "trainers/trainer_form.html", {"form": form, "title": "Add Trainer"}
+    )
 
 
 @admin_required
@@ -39,7 +44,9 @@ def trainer_edit(request, pk):
         form.save()
         messages.success(request, "Trainer updated.")
         return redirect("trainer_list")
-    return render(request, "trainers/trainer_form.html", {"form": form, "title": "Edit Trainer"})
+    return render(
+        request, "trainers/trainer_form.html", {"form": form, "title": "Edit Trainer"}
+    )
 
 
 @admin_required
