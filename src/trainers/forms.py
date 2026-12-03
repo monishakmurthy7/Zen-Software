@@ -13,8 +13,7 @@ class TrainerForm(forms.ModelForm):
     password = forms.CharField(
         widget=forms.PasswordInput,
         required=False,
-        help_text="Required for a new trainer. When editing, leave blank to keep the current password.",
-    )
+        help_text="Required for a new trainer. When editing, leave blank to keep the current password.",    )
 
     class Meta:
         model = Trainer

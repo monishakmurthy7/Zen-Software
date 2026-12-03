@@ -169,4 +169,3 @@ def grade_submission(request, pk):
     return render(
         request, "assignments/grade_form.html", {"form": form, "submission": submission}
     )
-

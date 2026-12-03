@@ -14,5 +14,3 @@ urlpatterns = [
     ),
     path("dues/", reminder_views.payment_dues, name="dues_reminders"),
 ]
-
-

@@ -36,5 +36,3 @@ def payment_dues(request):
         "notifications/payment_dues.html",
         {"rows": payment_rows()},
     )
-
-

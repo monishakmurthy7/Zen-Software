@@ -95,8 +95,8 @@ def _font(name, filename, fallback):
 def _ordinal(n):
     if 10 <= n % 100 <= 20:
         return f"{n}th"
-    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
-
+    suffix = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
 
 def _diamond(c, cx, cy, r):
     p = c.beginPath()

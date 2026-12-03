@@ -20,15 +20,19 @@ class StudentForm(forms.ModelForm):
     password = forms.CharField(
         widget=forms.PasswordInput,
         required=False,
-        help_text="Required for a new student. When editing, leave blank to keep the current password.",
-    )
+        help_text=(
+            "Required for a new student. When editing, leave blank to keep "
+            "the current password."
+        ),    )
     batches = BatchChoiceField(
         queryset=Batch.objects.select_related("course").order_by("batch_code"),
         required=False,
         label="Course / Batch",
         widget=forms.SelectMultiple(attrs={"class": "form-select"}),
-        help_text="Choose the course batch(es) this student joined. Hold Ctrl to select more than one.",
-    )
+        help_text=(
+            "Choose the course batch(es) this student joined. "
+            "Hold Ctrl to select more than one."
+        ),    )
 
     class Meta:
         model = Student

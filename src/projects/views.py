@@ -158,4 +158,3 @@ def project_review(request, pk):
         "projects/project_review.html",
         {"form": form, "submission": submission},
     )
-

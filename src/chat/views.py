@@ -51,9 +51,7 @@ def chat_thread(request, user_id):
     if request.method == "POST":
         body = request.POST.get("body", "").strip()[:2000]
         if body:
-            Message.objects.create(
-                sender=request.user, recipient=other, body=body
-            )
+            Message.objects.create(sender=request.user, recipient=other, body=body)
             name = request.user.get_full_name() or request.user.username
             Notification.objects.create(
                 user=other,
@@ -62,9 +60,9 @@ def chat_thread(request, user_id):
             )
         return redirect("chat_thread", user_id=other.pk)
 
-    Message.objects.filter(
-        sender=other, recipient=request.user, is_read=False
-    ).update(is_read=True)
+    Message.objects.filter(sender=other, recipient=request.user, is_read=False).update(
+        is_read=True
+    )
     items = list(_conversation(request.user, other))
     return render(
         request,
@@ -82,9 +80,9 @@ def chat_poll(request, user_id):
     other = get_object_or_404(chat_partners(request.user), pk=user_id)
     after = request.GET.get("after", "0")
     after = int(after) if after.isdigit() else 0
-    Message.objects.filter(
-        sender=other, recipient=request.user, is_read=False
-    ).update(is_read=True)
+    Message.objects.filter(sender=other, recipient=request.user, is_read=False).update(
+        is_read=True
+    )
     items = [
         {
             "id": m.pk,
