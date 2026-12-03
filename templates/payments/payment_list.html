@@ -1,10 +1,11 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 {% block title %}Payments{% endblock %}
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <h3 class="m-0">Payments</h3>
   <div class="d-flex gap-2">
     <a href="{% url 'payment_dues' %}" class="btn btn-outline-primary"><i class="bi bi-hourglass-split"></i> Fee Dues</a>
+    <a href="{% url 'dues_reminders' %}" class="btn btn-outline-warning"><i class="bi bi-bell"></i> Send reminders</a>
     <a href="{% url 'payment_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Record Payment</a>
   </div>
 </div>

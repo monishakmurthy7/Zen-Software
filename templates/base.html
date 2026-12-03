@@ -1,4 +1,4 @@
-{% load static %}
+﻿{% load static %}
 <!DOCTYPE html>
 <html lang="en" data-bs-theme="light">
 <head>
@@ -29,17 +29,17 @@
       <a class="nav-link {% if '/trainers/' in request.path %}active{% endif %}" href="{% url 'trainer_list' %}"><i class="bi bi-person-badge"></i> Trainers</a>
       <a class="nav-link {% if '/courses/' in request.path %}active{% endif %}" href="{% url 'course_list' %}"><i class="bi bi-journal-bookmark"></i> Courses</a>
       <a class="nav-link {% if '/batches/' in request.path %}active{% endif %}" href="{% url 'batch_list' %}"><i class="bi bi-collection"></i> Batches</a>
-      <a class="nav-link {% if '/attendance/' in request.path %}active{% endif %}" href="{% url 'attendance_mark' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
-      <a class="nav-link {% if '/payments/' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a>
+      <a class="nav-link {% if '/notifications/attendance/' in request.path %}active{% endif %}" href="{% url 'attendance_overview' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
+      <a class="nav-link {% if '/payments/' in request.path or '/notifications/dues/' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a>
       <a class="nav-link {% if '/certificates/' in request.path %}active{% endif %}" href="{% url 'certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
-            <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
+      <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
       <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
     {% elif user.role == 'trainer' %}
-          <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
       <a class="nav-link {% if request.path == '/my/batches/' %}active{% endif %}" href="{% url 'trainer_batches' %}"><i class="bi bi-collection"></i> My Batches</a>
       <a class="nav-link {% if '/my/mark-attendance/' in request.path %}active{% endif %}" href="{% url 'trainer_attendance' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
       <a class="nav-link {% if '/assignments/' in request.path %}active{% endif %}" href="{% url 'assignment_list' %}"><i class="bi bi-journal-check"></i> Assignments</a>
       <a class="nav-link {% if '/projects/' in request.path %}active{% endif %}" href="{% url 'project_list' %}"><i class="bi bi-kanban"></i> Projects</a>
+      <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
     {% else %}
       <a class="nav-link {% if '/my/courses/' in request.path %}active{% endif %}" href="{% url 'my_courses' %}"><i class="bi bi-journal-bookmark"></i> My Courses</a>
       <a class="nav-link {% if '/my/attendance/' in request.path %}active{% endif %}" href="{% url 'my_attendance' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
@@ -159,3 +159,4 @@ document.addEventListener("input", function (e) {
 </script>
 </body>
 </html>
+
