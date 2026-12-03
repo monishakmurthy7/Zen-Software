@@ -1,4 +1,4 @@
-from functools import wraps
+﻿from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -18,7 +18,7 @@ def get_role(user):
 def staff_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        if get_role(request.user) not in ("admin", "trainer"):
+        if get_role(request.user) != "trainer":
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
 
@@ -158,3 +158,4 @@ def project_review(request, pk):
         "projects/project_review.html",
         {"form": form, "submission": submission},
     )
+
