@@ -5,18 +5,30 @@
 <div class="card">
   <div class="table-responsive">
     <table class="table align-middle m-0">
-      <thead><tr><th>Certificate</th><th>Course</th><th>Batch</th><th>Issued</th><th></th></tr></thead>
+      <thead><tr><th>Course</th><th>Batch</th><th>Course status</th><th>Certificate</th></tr></thead>
       <tbody>
-        {% for c in certificates %}
+        {% for r in rows %}
         <tr>
-          <td>{{ c.certificate_no }}</td>
-          <td>{{ c.batch.course.title }}</td>
-          <td>{{ c.batch.name }}</td>
-          <td>{{ c.issued_on|date:"d M Y" }}</td>
-          <td class="text-end"><a href="{% url 'certificate_pdf' c.pk %}" class="btn btn-sm btn-primary"><i class="bi bi-download"></i> PDF</a></td>
+          <td>{{ r.batch.course.title }}</td>
+          <td>{{ r.batch.name }}</td>
+          <td>
+            {% if r.batch.status == "ongoing" %}<span class="badge text-bg-success">Ongoing</span>
+            {% elif r.batch.status == "upcoming" %}<span class="badge text-bg-warning">Upcoming</span>
+            {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
+          </td>
+          <td>
+            {% if r.certificate %}
+              <span class="badge text-bg-success">Issued {{ r.certificate.issued_on|date:"d M Y" }}</span>
+              <a href="{% url 'certificate_pdf' r.certificate.pk %}" class="btn btn-sm btn-primary ms-2"><i class="bi bi-download"></i> {{ r.certificate.certificate_no }}</a>
+            {% elif r.batch.status == "completed" %}
+              <span class="badge text-bg-info">Course completed. Certificate is being prepared</span>
+            {% else %}
+              <span class="text-muted small">Will be issued after course completion</span>
+            {% endif %}
+          </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5" class="text-center text-muted py-4">No certificates issued yet.</td></tr>
+        <tr><td colspan="4" class="text-center text-muted py-4">You are not in any batch yet.</td></tr>
         {% endfor %}
       </tbody>
     </table>

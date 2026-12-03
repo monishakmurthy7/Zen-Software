@@ -87,13 +87,15 @@ def my_payments(request):
         "pending": max(total_fee - paid, 0),
     })
 
-
 @role_required("student")
 def my_certificates(request):
     student = get_student(request)
-    certificates = student.certificates.select_related("batch__course")
-    return render(request, "portal/my_certificates.html", {"certificates": certificates})
-
+    issued = {c.batch_id: c for c in student.certificates.all()}
+    rows = [
+        {"batch": b, "certificate": issued.get(b.pk)}
+        for b in student.batches.select_related("course")
+    ]
+    return render(request, "portal/my_certificates.html", {"rows": rows})
 
 # ---------- TRAINER ----------
 

@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-
+from django.utils import timezone
 
 class Student(models.Model):
     user = models.OneToOneField(
@@ -9,8 +9,7 @@ class Student(models.Model):
     student_id = models.CharField(max_length=20, unique=True, blank=True, editable=False)
     date_of_birth = models.DateField(null=True, blank=True)
     address = models.TextField(blank=True)
-    joined_on = models.DateField(auto_now_add=True)
-
+    joined_on = models.DateField(default=timezone.localdate)
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         if not self.student_id:
