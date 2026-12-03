@@ -10,6 +10,7 @@ class User(AbstractUser):
 
     role = models.CharField(max_length=10, choices=Role.choices, default=Role.STUDENT)
     phone = models.CharField(max_length=15, blank=True)
+    photo = models.ImageField(upload_to="profiles/", blank=True)
 
     def __str__(self):
         return f"{self.username} ({self.role})"

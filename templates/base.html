@@ -55,8 +55,14 @@
     <nav class="topbar d-flex align-items-center px-3 py-2">
       <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"><i class="bi bi-list"></i></button>
       <div class="ms-auto d-flex align-items-center gap-3">
-        <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
-        <span class="d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+              <a href="{% url 'profile' %}" class="d-flex align-items-center gap-2 text-decoration-none" style="color:inherit;">
+          {% if user.photo %}
+            <img src="{{ user.photo.url }}" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+          {% else %}
+            <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+          {% endif %}
+          <span class="d-none d-sm-inline">{{ user.get_full_name|default:user.username }}</span>
+        </a>
         <form method="post" action="{% url 'logout' %}" class="m-0">
           {% csrf_token %}
           <button class="btn btn-sm btn-outline-danger"><i class="bi bi-box-arrow-right"></i> Logout</button>
