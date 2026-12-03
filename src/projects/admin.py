@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from .models import Project, ProjectSubmission
+
+admin.site.register(Project)
+admin.site.register(ProjectSubmission)

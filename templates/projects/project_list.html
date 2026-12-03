@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="section-title m-0">Projects</div>
+  {% if role != "student" %}
+  <a href="{% url 'project_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Post project</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle m-0">
+      <thead>
+        <tr>
+          <th>Title</th><th>Batch</th><th>Deadline</th>
+          {% if role == "student" %}<th>Status</th>{% else %}<th>Submitted</th><th>Approved</th>{% endif %}
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in projects %}
+        <tr>
+          <td>{{ p.title }}</td>
+          <td>{{ p.batch.name }}<div class="small text-muted">{{ p.batch.course.title }}</div></td>
+          <td>
+            {{ p.deadline|date:"d M Y" }}
+            {% if p.deadline < today %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+          </td>
+          {% if role == "student" %}
+          <td>
+            {% if p.my_submission %}
+              {% if p.my_submission.status == "approved" %}<span class="badge text-bg-success">Approved</span>
+              {% elif p.my_submission.status == "changes_requested" %}<span class="badge text-bg-danger">Needs changes</span>
+              {% else %}<span class="badge text-bg-info">Submitted</span>{% endif %}
+            {% else %}<span class="badge text-bg-warning">Not submitted</span>{% endif %}
+          </td>
+          {% else %}
+          <td>{{ p.sub_count }}</td>
+          <td>{{ p.approved_count }}</td>
+          {% endif %}
+          <td class="text-end">
+            <a href="{% url 'project_detail' p.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No projects yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

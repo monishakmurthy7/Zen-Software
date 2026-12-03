@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Review project{% endblock %}
+{% block content %}
+<div class="section-title">Review: {{ submission.student.user.get_full_name|default:submission.student.user.username }}</div>
+<div class="card p-4" style="max-width:600px;">
+  <p class="mb-2"><strong>{{ submission.project.title }}</strong></p>
+  {% if submission.repo_url %}<p class="mb-1"><a href="{{ submission.repo_url }}" target="_blank" rel="noopener"><i class="bi bi-github"></i> Open project link</a></p>{% endif %}
+  {% if submission.file %}<p class="mb-1"><a href="{{ submission.file.url }}" target="_blank"><i class="bi bi-file-earmark-zip"></i> Download file</a></p>{% endif %}
+  {% if submission.note %}<p class="text-muted" style="white-space:pre-line;">Note: {{ submission.note }}</p>{% endif %}
+  <hr>
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+      <label class="form-label">{{ field.label }}</label>
+      {{ field }}
+      {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Save review</button>
+    <a href="{% url 'project_detail' submission.project.pk %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

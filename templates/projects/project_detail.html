@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+  <div class="d-flex justify-content-between flex-wrap gap-2">
+    <div>
+      <h4 class="mb-1">{{ project.title }}</h4>
+      <div class="text-muted">{{ project.batch }} &middot; {{ project.batch.course.title }}</div>
+    </div>
+    {% if role != "student" %}
+    <div>
+      <a href="{% url 'project_edit' project.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+      <a href="{% url 'project_delete' project.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+    </div>
+    {% endif %}
+  </div>
+  <hr>
+  <p style="white-space:pre-line;">{{ project.description|default:"No description." }}</p>
+  <div class="small">
+    <strong>Deadline:</strong> {{ project.deadline|date:"d M Y" }}
+    {% if project.deadline < today %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+  </div>
+</div>
+
+{% if role == "student" %}
+  <div class="section-title">My submission</div>
+  <div class="card p-4" style="max-width:640px;">
+    {% if submission %}
+      <div class="mb-2">
+        Submitted on {{ submission.submitted_at|date:"d M Y, H:i" }}
+        {% if submission.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}
+        {% if submission.status == "approved" %}<span class="badge text-bg-success">Approved</span>
+        {% elif submission.status == "changes_requested" %}<span class="badge text-bg-danger">Needs changes</span>
+        {% else %}<span class="badge text-bg-info">Waiting for review</span>{% endif %}
+      </div>
+      {% if submission.repo_url %}<div><a href="{{ submission.repo_url }}" target="_blank" rel="noopener"><i class="bi bi-github"></i> Project link</a></div>{% endif %}
+      {% if submission.file %}<div><a href="{{ submission.file.url }}" target="_blank"><i class="bi bi-file-earmark-zip"></i> My file</a></div>{% endif %}
+      {% if submission.feedback %}
+        <hr>
+        <p class="mb-0" style="white-space:pre-line;"><strong>Trainer feedback:</strong> {{ submission.feedback }}</p>
+      {% endif %}
+      <hr>
+    {% endif %}
+    {% if locked %}
+      <div class="text-muted small">This project is approved, so it can't be changed.</div>
+    {% else %}
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+        {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">{% if submission %}Resubmit{% else %}Submit{% endif %}</button>
+      </form>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="section-title">Submissions ({{ submitted_count }} of {{ rows|length }})</div>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table align-middle m-0">
+        <thead><tr><th>Student</th><th>Submitted</th><th>Work</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.student.student_id }} - {{ r.student.user.get_full_name|default:r.student.user.username }}</td>
+            {% if r.submission %}
+            <td>
+              {{ r.submission.submitted_at|date:"d M Y, H:i" }}
+              {% if r.submission.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}
+            </td>
+            <td>
+              {% if r.submission.repo_url %}<a href="{{ r.submission.repo_url }}" target="_blank" rel="noopener">Link</a>{% endif %}
+              {% if r.submission.file %}<a href="{{ r.submission.file.url }}" target="_blank">File</a>{% endif %}
+            </td>
+            <td>
+              {% if r.submission.status == "approved" %}<span class="badge text-bg-success">Approved</span>
+              {% elif r.submission.status == "changes_requested" %}<span class="badge text-bg-danger">Needs changes</span>
+              {% else %}<span class="badge text-bg-info">Submitted</span>{% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'project_review' r.submission.pk %}" class="btn btn-sm btn-primary">Review</a>
+            </td>
+            {% else %}
+            <td colspan="3"><span class="badge text-bg-secondary">Not submitted</span></td>
+            <td></td>
+            {% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No students in this batch yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

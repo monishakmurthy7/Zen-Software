@@ -3,8 +3,14 @@ from django.db import transaction
 
 from accounts.models import User
 from accounts.widgets import use_dmy_dates
+from batches.models import Batch
 
 from .models import Student
+
+
+class BatchChoiceField(forms.ModelMultipleChoiceField):
+    def label_from_instance(self, batch):
+        return f"{batch.batch_code} - {batch.course.title} ({batch.name})"
 
 
 class StudentForm(forms.ModelForm):
@@ -16,6 +22,13 @@ class StudentForm(forms.ModelForm):
         required=False,
         help_text="Required for a new student. When editing, leave blank to keep the current password.",
     )
+    batches = BatchChoiceField(
+        queryset=Batch.objects.select_related("course").order_by("batch_code"),
+        required=False,
+        label="Course / Batch",
+        widget=forms.SelectMultiple(attrs={"class": "form-select"}),
+        help_text="Choose the course batch(es) this student joined. Hold Ctrl to select more than one.",
+    )
 
     class Meta:
         model = Student
@@ -25,7 +38,7 @@ class StudentForm(forms.ModelForm):
         }
 
     field_order = [
-        "full_name", "email", "phone", "password",
+        "full_name", "email", "phone", "password", "batches",
         "joined_on", "date_of_birth", "address",
     ]
 
@@ -40,6 +53,7 @@ class StudentForm(forms.ModelForm):
             self.fields["full_name"].initial = user.get_full_name() or user.username
             self.fields["email"].initial = user.email
             self.fields["phone"].initial = user.phone
+            self.fields["batches"].initial = list(self.instance.batches.values_list("pk", flat=True))
         use_dmy_dates(self)
 
     def clean_email(self):
@@ -60,8 +74,7 @@ class StudentForm(forms.ModelForm):
     @transaction.atomic
     def save(self, commit=True):
         data = self.cleaned_data
-        is_new = not self.instance.pk
-        user = User(role=User.Role.STUDENT) if is_new else self.instance.user
+        user = self.instance.user if self.instance.pk else User(role=User.Role.STUDENT)
 
         first, _, last = data["full_name"].strip().partition(" ")
         user.first_name = first
@@ -77,4 +90,5 @@ class StudentForm(forms.ModelForm):
         student.user = user
         if commit:
             student.save()
+            student.batches.set(data.get("batches", []))
         return student
