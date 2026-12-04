@@ -1,6 +1,6 @@
 ﻿from django.urls import path
 
-from . import reminder_views, views
+from . import reminder_views, report_views, views
 
 urlpatterns = [
     path("", views.notification_list, name="notification_list"),
@@ -13,4 +13,5 @@ urlpatterns = [
         name="attendance_overview",
     ),
     path("dues/", reminder_views.payment_dues, name="dues_reminders"),
+    path("reports/", report_views.reports, name="reports"),
 ]

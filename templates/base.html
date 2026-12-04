@@ -33,7 +33,7 @@
       <a class="nav-link {% if '/payments/' in request.path or '/notifications/dues/' in request.path %}active{% endif %}" href="{% url 'payment_list' %}"><i class="bi bi-credit-card"></i> Payments</a>
       <a class="nav-link {% if '/certificates/' in request.path %}active{% endif %}" href="{% url 'certificate_list' %}"><i class="bi bi-award"></i> Certificates</a>
       <a class="nav-link {% if '/chat/' in request.path %}active{% endif %}" href="{% url 'chat_home' %}"><i class="bi bi-chat-dots"></i> Chat</a>
-      <a class="nav-link" href="#"><i class="bi bi-bar-chart"></i> Reports</a>
+      <a class="nav-link {% if '/notifications/reports/' in request.path %}active{% endif %}" href="{% url 'reports' %}"><i class="bi bi-bar-chart"></i> Reports</a>
     {% elif user.role == 'trainer' %}
       <a class="nav-link {% if request.path == '/my/batches/' %}active{% endif %}" href="{% url 'trainer_batches' %}"><i class="bi bi-collection"></i> My Batches</a>
       <a class="nav-link {% if '/my/mark-attendance/' in request.path %}active{% endif %}" href="{% url 'trainer_attendance' %}"><i class="bi bi-calendar-check"></i> Attendance</a>
@@ -159,4 +159,5 @@ document.addEventListener("input", function (e) {
 </script>
 </body>
 </html>
+
 

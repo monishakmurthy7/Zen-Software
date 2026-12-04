@@ -1,4 +1,4 @@
-from django import forms
+﻿from django import forms
 from django.db import transaction
 
 from accounts.models import User
@@ -13,7 +13,11 @@ class TrainerForm(forms.ModelForm):
     password = forms.CharField(
         widget=forms.PasswordInput,
         required=False,
-        help_text="Required for a new trainer. When editing, leave blank to keep the current password.",    )
+        help_text=(
+            "Required for a new trainer. When editing, leave blank to keep "
+            "the current password."
+        ),
+    )
 
     class Meta:
         model = Trainer
