@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="m-0">{{ assignment.title }}</h3>
+  <a href="{% url 'assignment_list' %}" class="btn btn-outline-secondary">Back</a>
+</div>
+
+<div class="card mb-3" style="max-width:760px;">
+  <div class="text-muted small mb-2">
+    {{ assignment.batch.course.title }} | Due {{ assignment.due_date|date:"d M Y" }} | Maximum marks {{ assignment.max_marks }}
+    {% if assignment.is_overdue and not submission %}<span class="badge text-bg-danger ms-1">Overdue</span>{% endif %}
+  </div>
+  {% if assignment.description %}{{ assignment.description|linebreaks }}{% else %}<p class="text-muted m-0">No extra instructions.</p>{% endif %}
+</div>
+
+{% if submission %}
+<div class="card mb-3" style="max-width:760px;">
+  <h5 class="card-title">Your submission</h5>
+  <p class="mb-1">Sent on {{ submission.submitted_on|date:"d M Y, h:i A" }}
+    {% if submission.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}</p>
+  <p class="mb-1"><a href="{% url 'submission_file' submission.pk %}"><i class="bi bi-download"></i> {{ submission.filename }}</a></p>
+  {% if submission.notes %}<p class="text-muted mb-1">Your notes: {{ submission.notes }}</p>{% endif %}
+  {% if submission.is_graded %}
+    <hr>
+    <p class="mb-1">Marks: <strong>{{ submission.marks }} / {{ assignment.max_marks }}</strong></p>
+    {% if submission.feedback %}<p class="mb-0">Trainer feedback: {{ submission.feedback }}</p>{% endif %}
+  {% endif %}
+</div>
+{% endif %}
+
+{% if form %}
+<div class="card" style="max-width:760px;">
+  <h5 class="card-title">{% if submission %}Send a new file (replaces the old one){% else %}Submit your work{% endif %}</h5>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <div class="form-text mb-3">Allowed: PDF, DOCX, ZIP, images, code files. Maximum 10 MB.</div>
+    <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i> Submit</button>
+  </form>
+</div>
+{% else %}
+<div class="alert alert-info" style="max-width:760px;">This assignment has been graded, so it can no longer be changed.</div>
+{% endif %}
+{% endblock %}

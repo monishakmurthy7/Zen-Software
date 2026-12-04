@@ -1,13 +1,15 @@
 {% extends "base.html" %}
-{% block title %}Delete assignment{% endblock %}
+{% block title %}Delete Assignment{% endblock %}
 {% block content %}
-<div class="card p-4" style="max-width:520px;">
-  <h5>Delete "{{ assignment.title }}"?</h5>
-  <p class="text-muted">All student submissions for it will be deleted too.</p>
+<h3 class="mb-3">Delete Assignment</h3>
+
+<div class="card" style="max-width:520px;">
+  <p>Delete <strong>{{ assignment.title }}</strong>?</p>
+  <p class="text-muted small">All student submissions and marks for it will be deleted too. This cannot be undone.</p>
   <form method="post">
     {% csrf_token %}
-    <button type="submit" class="btn btn-danger">Delete</button>
-    <a href="{% url 'assignment_detail' assignment.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-danger">Yes, delete</button>
+    <a href="{% url 'assignment_list' %}" class="btn btn-outline-secondary">Cancel</a>
   </form>
 </div>
 {% endblock %}

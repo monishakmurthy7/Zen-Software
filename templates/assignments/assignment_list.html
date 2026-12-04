@@ -1,46 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Assignments{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div class="section-title m-0">Assignments</div>
-  {% if role != "student" %}
-  <a href="{% url 'assignment_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Post assignment</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="m-0">Assignments</h3>
+  {% if not is_student %}
+    <a href="{% url 'assignment_add' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Assignment</a>
   {% endif %}
 </div>
 
-
 <div class="card">
   <div class="table-responsive">
+    {% if is_student %}
     <table class="table align-middle m-0">
-      <thead>
-        <tr>
-          <th>Title</th><th>Batch</th><th>Due</th>
-          {% if role == "student" %}<th>Status</th>{% else %}<th>Submissions</th>{% endif %}
-          <th></th>
-        </tr>
-      </thead>
+      <thead><tr><th>Title</th><th>Batch</th><th>Due</th><th>Status</th><th class="text-end">Action</th></tr></thead>
       <tbody>
-        {% for a in assignments %}
+        {% for r in rows %}
         <tr>
-          <td>{{ a.title }}</td>
-          <td>{{ a.batch.name }}<div class="small text-muted">{{ a.batch.course.title }}</div></td>
+          <td>{{ r.a.title }}</td>
+          <td>{{ r.a.batch.name }}</td>
+          <td>{{ r.a.due_date|date:"d M Y" }}</td>
           <td>
-            {{ a.due_date|date:"d M Y" }}
-            {% if a.due_date < today %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
-          </td>
-          {% if role == "student" %}
-          <td>
-            {% if a.my_submission %}
-              {% if a.my_submission.is_graded %}
-                <span class="badge text-bg-success">Graded: {{ a.my_submission.marks }}/{{ a.max_marks }}</span>
+            {% if r.sub %}
+              {% if r.sub.is_graded %}<span class="badge text-bg-success">{{ r.sub.marks }} / {{ r.a.max_marks }}</span>
               {% else %}<span class="badge text-bg-info">Submitted</span>{% endif %}
-            {% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}
+              {% if r.sub.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}
+            {% elif r.a.is_overdue %}<span class="badge text-bg-danger">Overdue</span>
+            {% else %}<span class="badge text-bg-secondary">Pending</span>{% endif %}
           </td>
-          {% else %}
-          <td>{{ a.sub_count }}</td>
-          {% endif %}
           <td class="text-end">
-            <a href="{% url 'assignment_detail' a.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+            <a href="{% url 'assignment_submit' r.a.pk %}" class="btn btn-sm btn-primary">
+              {% if r.sub %}View{% else %}Submit{% endif %}
+            </a>
           </td>
         </tr>
         {% empty %}
@@ -48,6 +38,29 @@
         {% endfor %}
       </tbody>
     </table>
+    {% else %}
+    <table class="table align-middle m-0">
+      <thead><tr><th>Title</th><th>Batch</th><th>Due</th><th>Submitted</th><th>Graded</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for a in assignments %}
+        <tr>
+          <td>{{ a.title }}</td>
+          <td>{{ a.batch.batch_code }} - {{ a.batch.name }}</td>
+          <td>{{ a.due_date|date:"d M Y" }}</td>
+          <td>{{ a.submitted }} / {{ a.class_size }}</td>
+          <td>{{ a.graded }}</td>
+          <td class="text-end">
+            <a href="{% url 'assignment_detail' a.pk %}" class="btn btn-sm btn-primary" title="Submissions"><i class="bi bi-eye"></i></a>
+            <a href="{% url 'assignment_edit' a.pk %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <a href="{% url 'assignment_delete' a.pk %}" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No assignments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

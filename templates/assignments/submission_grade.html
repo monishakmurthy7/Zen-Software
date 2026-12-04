@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Grade submission{% endblock %}
+{% block content %}
+<h3 class="mb-3">Grade submission</h3>
+
+<div class="card mb-3" style="max-width:640px;">
+  <p class="mb-1"><strong>{{ submission.student.user.get_full_name|default:submission.student.user.username }}</strong> ({{ submission.student.student_id }})</p>
+  <p class="text-muted small mb-2">{{ submission.assignment.title }} | Sent {{ submission.submitted_on|date:"d M Y, h:i A" }}
+    {% if submission.is_late %}<span class="badge text-bg-warning">Late</span>{% endif %}</p>
+  <p class="mb-1"><a href="{% url 'submission_file' submission.pk %}"><i class="bi bi-download"></i> {{ submission.filename }}</a></p>
+  {% if submission.notes %}<p class="text-muted mb-0">Student's notes: {{ submission.notes }}</p>{% endif %}
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label" for="{{ field.id_for_label }}">
+          {{ field.label }}{% if field.name == "marks" %} (out of {{ submission.assignment.max_marks }}){% endif %}
+        </label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Save marks</button>
+    <a href="{% url 'assignment_detail' submission.assignment_id %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

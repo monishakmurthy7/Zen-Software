@@ -21,4 +21,5 @@ urlpatterns = [
     path("projects/", include("projects.urls")),
     path("notifications/", include("notifications.urls")),
     path("chat/", include("chat.urls")),
+    path("assignments/", include("assignments.urls")),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
