@@ -130,12 +130,6 @@ The repo includes a `build.sh` that Render runs on every deploy. It installs pac
 
 On the free tier, uploaded files don't persist between deploys, which is why the profile photos are re-attached from `seed_photos/` each time. A production setup would use cloud storage.
 
-## Roadmap
-
-- Real-time notifications with Django Channels and Redis (currently the bell polls every 30 seconds)
-- Excel reports with Pandas and OpenPyXL
-- Automated tests with Pytest
-- Admin "Reset password" button
 
 ## Author
 
