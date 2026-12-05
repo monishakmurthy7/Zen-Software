@@ -148,3 +148,5 @@ CENTRE_NAME = "ZEN"
 DIRECTOR_NAME = "Prakash Kumar"
 LOGIN_URL = "landing"
 LOGOUT_REDIRECT_URL = "landing"
+RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")

@@ -6,17 +6,45 @@
 <div class="stats-row">
   <div class="stat-pill">
     <div class="stat-icon-box icon-teal"><i class="bi bi-cash-stack"></i></div>
-    <div><div class="stat-val">₹{{ total_fee }}</div><div class="stat-lbl">Total fee</div></div>
+    <div><div class="stat-val">&#8377;{{ total_fee }}</div><div class="stat-lbl">Total fee</div></div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-teal"><i class="bi bi-check-circle"></i></div>
-    <div><div class="stat-val">₹{{ paid }}</div><div class="stat-lbl">Paid</div></div>
+    <div><div class="stat-val">&#8377;{{ paid }}</div><div class="stat-lbl">Paid</div></div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-red"><i class="bi bi-hourglass-split"></i></div>
-    <div><div class="stat-val" style="color:var(--red)">₹{{ pending }}</div><div class="stat-lbl">Pending</div></div>
+    <div><div class="stat-val" style="color:var(--red)">&#8377;{{ pending }}</div><div class="stat-lbl">Pending</div></div>
   </div>
 </div>
+
+{% if pending > 0 %}
+<div class="card mb-3">
+  <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+      <div class="fw-semibold">Fee payment due: &#8377;{{ pending }}</div>
+      <div class="small text-muted"><i class="bi bi-shield-lock"></i> Secure checkout by Razorpay</div>
+    </div>
+    <div class="text-end">
+      {% csrf_token %}
+      <button type="button" id="payBtn" class="btn btn-primary btn-lg">
+        <i class="bi bi-credit-card me-1"></i> Pay &#8377;{{ pending }} now
+      </button>
+      <div id="payMsg" class="small mt-2"></div>
+    </div>
+  </div>
+  <div class="card-footer small text-muted">
+    <strong>Demo mode, no real money.</strong>
+    Card: <code>4111 1111 1111 1111</code>, any future expiry, any CVV.
+    UPI: <code>success@razorpay</code>.
+    If a bank page appears, choose <em>Success</em>.
+  </div>
+</div>
+{% elif total_fee == 0 %}
+<div class="alert alert-info"><i class="bi bi-info-circle me-1"></i> No fees yet. They will appear here once you are enrolled in a batch.</div>
+{% else %}
+<div class="alert alert-success"><i class="bi bi-check-circle me-1"></i> Your fees are fully paid. Thank you!</div>
+{% endif %}
 
 <div class="card">
   <div class="table-responsive">
@@ -27,7 +55,7 @@
         <tr>
           <td>{{ p.receipt_no }}</td>
           <td>{{ p.paid_on|date:"d M Y" }}</td>
-          <td>₹{{ p.amount }}</td>
+          <td>&#8377;{{ p.amount }}</td>
           <td>{{ p.get_method_display }}</td>
           <td class="text-end"><a href="{% url 'payment_receipt' p.pk %}" class="btn btn-sm btn-outline-primary">Receipt</a></td>
         </tr>
@@ -38,4 +66,72 @@
     </table>
   </div>
 </div>
+
+{% if pending > 0 %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+  var btn = document.getElementById("payBtn");
+  var msg = document.getElementById("payMsg");
+  if (!btn) return;
+  var label = btn.innerHTML;
+  var csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+  function reset(text) {
+    btn.disabled = false;
+    btn.innerHTML = label;
+    msg.className = "small mt-2 text-danger";
+    msg.textContent = text || "";
+  }
+
+  btn.addEventListener("click", function () {
+    btn.disabled = true;
+    btn.textContent = "Starting payment...";
+    msg.textContent = "";
+
+    fetch("{% url 'razorpay_order' %}", {
+      method: "POST",
+      headers: { "X-CSRFToken": csrf },
+      credentials: "same-origin"
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) { reset(res.d.error || "Could not start the payment."); return; }
+        var d = res.d;
+        var rz = new Razorpay({
+          key: d.key,
+          amount: d.amount,
+          currency: "INR",
+          name: "ZEN Training Institute",
+          description: d.description,
+          order_id: d.order_id,
+          prefill: { name: d.name, email: d.email },
+          theme: { color: "#0F766E" },
+          modal: { ondismiss: function () { reset(""); } },
+          handler: function (resp) {
+            btn.textContent = "Confirming payment...";
+            fetch("{% url 'razorpay_verify' %}", {
+              method: "POST",
+              headers: { "X-CSRFToken": csrf, "Content-Type": "application/json" },
+              credentials: "same-origin",
+              body: JSON.stringify(resp)
+            })
+              .then(function (r) { return r.json().then(function (v) { return { ok: r.ok, v: v }; }); })
+              .then(function (out) {
+                if (out.ok && out.v.receipt_url) {
+                  window.location.href = out.v.receipt_url;
+                } else {
+                  reset(out.v.error || "Payment could not be confirmed.");
+                }
+              })
+              .catch(function () { reset("Network error while confirming the payment."); });
+          }
+        });
+        rz.on("payment.failed", function () { reset("Payment failed. Please try again."); });
+        rz.open();
+      })
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}

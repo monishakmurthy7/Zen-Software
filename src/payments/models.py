@@ -22,7 +22,10 @@ class Payment(models.Model):
         max_length=10, choices=Method.choices, default=Method.CASH
     )
     note = models.CharField(max_length=200, blank=True)
-
+    razorpay_order_id = models.CharField(max_length=60, blank=True)
+    razorpay_payment_id = models.CharField(
+        max_length=60, blank=True, null=True, unique=True
+    )
     class Meta:
         ordering = ["-paid_on", "-id"]
 
