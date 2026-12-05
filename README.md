@@ -6,7 +6,7 @@ A full-stack web app for running a training institute: courses, batches, attenda
 
 > Hosted on Render's free tier, so the first load after a quiet period can take about a minute.
 
-![Landing page](docs/screenshots/landing.png)
+![Landing page](screenshots/landing.png)
 
 ## Demo logins
 
@@ -51,7 +51,7 @@ Test details for the popup:
 - Card: `4111 1111 1111 1111`, any future expiry, any CVV, any OTP
 - UPI: `success@razorpay`
 
-![Pay now](docs/screenshots/payment.png)
+![Pay now](screenshots/payment.jpeg)
 
 ## Tech stack
 
@@ -75,15 +75,15 @@ Test details for the popup:
 
 | Admin dashboard | Students |
 |---|---|
-| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Students](docs/screenshots/students.png) |
+| ![Admin dashboard](screenshots/admin-dashboard.png) | ![Students](screenshots/students.png) |
 
-| Student payments | Receipt |
+| Student payments | Certificate |
 |---|---|
-| ![Student payments](docs/screenshots/my-payments.png) | ![Receipt](docs/screenshots/receipt.png) |
+| ![Student payments](screenshots/my-payments.png) | ![Certificate](screenshots/certificate.png) |
 
-| Certificate | Trainer attendance |
-|---|---|
-| ![Certificate](docs/screenshots/certificate.png) | ![Attendance](docs/screenshots/attendance.png) |
+**Trainer attendance**
+
+![Attendance](screenshots/attendance.png)
 
 ## Run it locally
 
@@ -129,7 +129,6 @@ The repo includes a `build.sh` that Render runs on every deploy. It installs pac
 - Environment variables: `DATABASE_URL`, `SECRET_KEY`, `DEBUG=False`, `PYTHON_VERSION`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`
 
 On the free tier, uploaded files don't persist between deploys, which is why the profile photos are re-attached from `seed_photos/` each time. A production setup would use cloud storage.
-
 
 ## Author
 
