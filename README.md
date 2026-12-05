@@ -40,7 +40,7 @@ All data in the demo is fake. The admin account is private.
 
 ## Online fee payment (Razorpay test mode)
 
-Students click **Pay now** on their Payments page and a real Razorpay checkout opens. No real money moves.
+Students click **Pay now** on their Payments page and a Razorpay checkout opens. No real money moves.
 
 - The server creates the order, so the amount can't be changed in the browser.
 - After payment, the server **verifies Razorpay's signature** before recording anything.
@@ -49,7 +49,7 @@ Students click **Pay now** on their Payments page and a real Razorpay checkout o
 Test details for the popup:
 
 - Card: `4111 1111 1111 1111`, any future expiry, any CVV, any OTP
-- UPI: `success@razorpay`
+- If the bank page opens blank, allow third-party cookies and popups for the site in your browser, then try again.
 
 ![Pay now](screenshots/payment.jpeg)
 
