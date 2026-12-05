@@ -17,13 +17,13 @@
             {% else %}<span class="badge text-bg-secondary">Completed</span>{% endif %}
           </td>
           <td>
-            {% if r.certificate %}
+            {% if r.batch.status != "completed" %}
+              <span class="text-muted small">You'll get your certificate after course completion.</span>
+            {% elif r.certificate %}
               <span class="badge text-bg-success">Issued {{ r.certificate.issued_on|date:"d M Y" }}</span>
-              <a href="{% url 'certificate_pdf' r.certificate.pk %}" class="btn btn-sm btn-primary ms-2"><i class="bi bi-download"></i> {{ r.certificate.certificate_no }}</a>
-            {% elif r.batch.status == "completed" %}
-              <span class="badge text-bg-info">Course completed. Certificate is being prepared</span>
+              <a href="{% url 'certificate_pdf' r.certificate.pk %}" target="_blank" class="btn btn-sm btn-primary ms-2"><i class="bi bi-download"></i> {{ r.certificate.certificate_no }}</a>
             {% else %}
-              <span class="text-muted small">Will be issued after course completion</span>
+              <span class="badge text-bg-info">Course completed. Certificate is being prepared</span>
             {% endif %}
           </td>
         </tr>

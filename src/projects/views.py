@@ -29,7 +29,7 @@ def visible_projects(user):
     qs = Project.objects.select_related("batch", "batch__course")
     role = get_role(user)
     if role == "admin":
-        return qs
+        return qs.none()
     if role == "trainer":
         return qs.filter(batch__trainer__user=user)
     return qs.filter(batch__students__user=user).distinct()

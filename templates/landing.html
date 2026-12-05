@@ -1,0 +1,201 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZEN | Training Institute Management</title>
+  <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+  <noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap d-flex align-items-center gap-3">
+    <a href="{% url 'landing' %}" class="lk">
+      <img src="{% static 'images/logo.png' %}" alt="ZEN">
+      <small>Training Institute<br>Management</small>
+    </a>
+    <nav class="ms-auto d-none d-md-flex align-items-center gap-4">
+      <a href="#about" class="nav-a">About</a>
+      <a href="#roles" class="nav-a">Roles</a>
+      <a href="#features" class="nav-a">Features</a>
+      <a href="#courses" class="nav-a">Courses</a>
+    </nav>
+    <div class="ms-auto ms-md-0">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard_home' %}" class="btn btn-teal btn-pill btn-sm">Open dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-teal btn-pill btn-sm"><i class="bi bi-box-arrow-in-right me-1"></i> Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main>
+  {% if upcoming %}
+  <div class="wrap">
+    <div class="strip fade-up">
+      <i class="bi bi-megaphone"></i>
+      <span><strong>{{ upcoming }} new batch{{ upcoming|pluralize:"es" }} starting soon.</strong> Log in to see your schedule or explore the courses below.</span>
+      <a href="#courses">View courses</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <section class="hero wrap" id="about">
+    <div class="hero-text">
+      <span class="eyebrow fade-up">Training Institute Management</span>
+      <h1 class="hero-h fade-up d1">Calm learning.<br>Clear <span>progress.</span></h1>
+      <p class="hero-p fade-up d2">ZEN keeps everything about your training in one peaceful place: batches, attendance, assignments, fees and certificates. Less chasing, more learning.</p>
+      <div class="fade-up d3">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard_home' %}" class="btn btn-teal btn-pill btn-lg">Open dashboard <i class="bi bi-arrow-right ms-1"></i></a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-teal btn-pill btn-lg">Get started <i class="bi bi-arrow-right ms-1"></i></a>
+        {% endif %}
+        <a href="#roles" class="btn btn-ghost btn-pill btn-lg ms-2">How it works</a>
+      </div>
+    </div>
+    <div class="hero-art fade-up d2">
+      <svg viewBox="0 0 300 240" role="img" aria-label="Decorative shapes">
+        <path d="M40 120C40 50 110 10 190 14C260 18 296 70 288 140C280 205 215 236 150 230C80 224 40 180 40 120Z" fill="#CCEBE7"/>
+        <path d="M18 100C18 45 62 14 112 16C70 40 52 80 60 130C66 160 82 180 100 192C50 182 18 150 18 100Z" fill="#F59E0B"/>
+        <path d="M62 118C62 62 120 30 188 34C246 38 272 84 266 140C260 192 208 214 152 208C98 202 62 168 62 118Z" fill="#FFFFFF"/>
+      </svg>
+      <img src="{% static 'images/mark.png' %}" alt="ZEN" class="art-mark">
+    </div>
+  </section>
+
+  <section class="wrap stats">
+    <div class="stat reveal"><div class="s-ic"><i class="bi bi-people"></i></div><div><div class="s-n"><span data-n="{{ students }}">{{ students }}</span></div><div class="s-l">Students</div></div></div>
+    <div class="stat reveal"><div class="s-ic amber"><i class="bi bi-person-badge"></i></div><div><div class="s-n"><span data-n="{{ trainers }}">{{ trainers }}</span></div><div class="s-l">Trainers</div></div></div>
+    <div class="stat reveal"><div class="s-ic"><i class="bi bi-journal-bookmark"></i></div><div><div class="s-n"><span data-n="{{ courses }}">{{ courses }}</span></div><div class="s-l">Courses</div></div></div>
+    <div class="stat reveal"><div class="s-ic amber"><i class="bi bi-award"></i></div><div><div class="s-n"><span data-n="{{ certificates }}">{{ certificates }}</span></div><div class="s-l">Certificates issued</div></div></div>
+  </section>
+
+  <section class="wrap sec" id="roles">
+    <h2 class="sec-t reveal">One place, three roles</h2>
+    <p class="sec-s reveal">Log in once and ZEN takes you to the right dashboard.</p>
+    <div class="grid3">
+      <div class="role reveal">
+        <div class="f-ic"><i class="bi bi-mortarboard"></i></div>
+        <h3>Students</h3>
+        <p>Follow your batches, check attendance, submit assignments, see fees and download certificates.</p>
+        <a href="{% url 'login' %}" class="role-link">Get started <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="role reveal">
+        <div class="f-ic"><i class="bi bi-person-workspace"></i></div>
+        <h3>Trainers</h3>
+        <p>Mark attendance in seconds, set assignments, review projects and stay in touch with your batch.</p>
+        <a href="{% url 'login' %}" class="role-link">Get started <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div class="role reveal">
+        <div class="f-ic"><i class="bi bi-shield-check"></i></div>
+        <h3>Admins</h3>
+        <p>Manage students, trainers, courses, payments and certificates from one calm dashboard.</p>
+        <a href="{% url 'login' %}" class="role-link">Get started <i class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="features">
+    <h2 class="sec-t reveal">Everything your institute needs</h2>
+    <p class="sec-s reveal">From the first enrolment to the final certificate, every step lives in one platform.</p>
+    <div class="grid3">
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-collection"></i></div><h3>Batches and courses</h3><p>Organise courses, trainers and batches with clear schedules, timings and capacity.</p></div>
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-calendar-check"></i></div><h3>Attendance</h3><p>Trainers mark attendance in seconds, and students track their own percentage.</p></div>
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-journal-check"></i></div><h3>Assignments and projects</h3><p>Set work, collect submissions, give marks and feedback, and follow project progress.</p></div>
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-credit-card"></i></div><h3>Fees and payments</h3><p>See what is paid and what is pending, with reminders before dues slip.</p></div>
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-award"></i></div><h3>Certificates</h3><p>Issue graded certificates as PDFs once a course is completed.</p></div>
+      <div class="feat reveal"><div class="f-ic"><i class="bi bi-chat-dots"></i></div><h3>Chat and notifications</h3><p>Stay connected with trainers and get updates the moment something changes.</p></div>
+    </div>
+  </section>
+
+  {% if featured_courses %}
+  <section class="wrap sec" id="courses">
+    <h2 class="sec-t reveal">Courses we offer</h2>
+    <p class="sec-s reveal">Practical, job-focused programmes taught in morning, evening and weekend batches.</p>
+    <div class="grid3">
+      {% for c in featured_courses %}
+      <div class="course reveal">
+        <span class="c-code">{{ c.course_code }}</span>
+        <h3>{{ c.title }}</h3>
+        <div class="c-meta">
+          <span><i class="bi bi-clock"></i> {{ c.duration_weeks }} week{{ c.duration_weeks|pluralize }}</span>
+          <span class="c-fee">&#8377;{{ c.fee }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="wrap">
+    <div class="cta reveal">
+      <img src="{% static 'images/mark-white.png' %}" alt="" class="cta-mark">
+      <h2>Ready to continue learning?</h2>
+      <p>Log in to see your batches, assignments, attendance and certificates.</p>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard_home' %}" class="btn btn-light btn-pill btn-lg">Open dashboard</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-light btn-pill btn-lg">Get started</a>
+      {% endif %}
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{% url 'landing' %}" class="lk">
+      <img src="{% static 'images/logo.png' %}" alt="ZEN">
+      <small>Training Institute<br>Management</small>
+    </a>
+    <div class="small text-muted">&copy; {% now "Y" %} ZEN. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var header = document.getElementById("siteHeader");
+  window.addEventListener("scroll", function () {
+    header.classList.toggle("scrolled", window.scrollY > 8);
+  }, { passive: true });
+
+  function countUp(el) {
+    var target = parseFloat(el.dataset.n), original = el.textContent, start = null;
+    if (reduce || isNaN(target) || target === 0) return;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 1000, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step); else el.textContent = original;
+    }
+    requestAnimationFrame(step);
+  }
+
+  var items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window) || reduce) {
+    items.forEach(function (i) { i.classList.add("in"); i.querySelectorAll("[data-n]").forEach(countUp); });
+    return;
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-n]").forEach(countUp);
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.15 });
+  items.forEach(function (i, idx) { i.style.transitionDelay = (idx % 6) * 70 + "ms"; io.observe(i); });
+})();
+</script>
+</body>
+</html>

@@ -12,14 +12,20 @@ from .models import Student
 def student_list(request):
     q = request.GET.get("q", "").strip()
     students = Student.objects.select_related("user").order_by("-id")
-    if q:
+    for term in q.split():
         students = students.filter(
-            Q(student_id__icontains=q)
-            | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(user__email__icontains=q)
-            | Q(user__username__icontains=q)
+            Q(student_id__icontains=term)
+            | Q(user__first_name__icontains=term)
+            | Q(user__last_name__icontains=term)
+            | Q(user__email__icontains=term)
+            | Q(user__username__icontains=term)
+            | Q(user__phone__icontains=term)
+            | Q(batches__course__title__icontains=term)
+            | Q(batches__course__course_code__icontains=term)
+            | Q(batches__batch_code__icontains=term)
+            | Q(batches__name__icontains=term)
         )
+    students = students.distinct()
     return render(request, "students/student_list.html", {"students": students, "q": q})
 
 

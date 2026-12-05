@@ -2,30 +2,61 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <div class="greeting">Welcome back, <span>{{ user.first_name|default:user.username }}</span></div>
-<div class="sub">Here's what's happening at Zen Software today.</div>
+<div class="sub">Here's what's happening at Zen today.</div>
 
 <div class="stats-row">
-  <div class="stat-pill">
-    <div class="stat-icon-box icon-gold"><i class="bi bi-people"></i></div>
-    <div><div class="stat-val">{{ student_count }}</div><div class="stat-lbl">Students</div></div>
-  </div>
-  <div class="stat-pill">
-    <div class="stat-icon-box icon-teal"><i class="bi bi-person-badge"></i></div>
-    <div><div class="stat-val" style="color:var(--teal)">0</div><div class="stat-lbl">Trainers</div></div>
-  </div>
-  <div class="stat-pill">
-    <div class="stat-icon-box icon-gold"><i class="bi bi-journal-bookmark"></i></div>
-<div><div class="stat-val">{{ course_count }}</div><div class="stat-lbl">Courses</div></div>  </div>
-  <div class="stat-pill">
-    <div class="stat-icon-box icon-red"><i class="bi bi-credit-card"></i></div>
-    <div><div class="stat-val" style="color:var(--red)">0</div><div class="stat-lbl">Pending Payments</div></div>
-  </div>
+  <a href="{% url 'student_list' %}" style="display:contents;color:inherit;text-decoration:none;">
+    <div class="stat-pill">
+      <div class="stat-icon-box icon-gold"><i class="bi bi-people"></i></div>
+      <div><div class="stat-val">{{ student_count }}</div><div class="stat-lbl">Students</div></div>
+    </div>
+  </a>
+  <a href="{% url 'trainer_list' %}" style="display:contents;color:inherit;text-decoration:none;">
+    <div class="stat-pill">
+      <div class="stat-icon-box icon-teal"><i class="bi bi-person-badge"></i></div>
+      <div><div class="stat-val" style="color:var(--teal)">{{ trainer_count }}</div><div class="stat-lbl">Trainers</div></div>
+    </div>
+  </a>
+  <a href="{% url 'course_list' %}" style="display:contents;color:inherit;text-decoration:none;">
+    <div class="stat-pill">
+      <div class="stat-icon-box icon-gold"><i class="bi bi-journal-bookmark"></i></div>
+      <div><div class="stat-val">{{ course_count }}</div><div class="stat-lbl">Courses</div></div>
+    </div>
+  </a>
+  <a href="{% url 'dues_reminders' %}" style="display:contents;color:inherit;text-decoration:none;">
+    <div class="stat-pill">
+      <div class="stat-icon-box icon-red"><i class="bi bi-credit-card"></i></div>
+      <div><div class="stat-val" style="color:var(--red)">{{ pending_count }}</div><div class="stat-lbl">Pending Payments</div></div>
+    </div>
+  </a>
 </div>
 
 <div class="section-title">Overview</div>
 <div class="row g-3">
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Payment Collection</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Attendance Overview</div><p class="text-muted m-0">Coming soon</p></div></div>
-  <div class="col-lg-4"><div class="card tilt h-100"><div class="card-title">Project Completion</div><p class="text-muted m-0">Coming soon</p></div></div>
+  <div class="col-lg-4">
+    <a href="{% url 'payment_list' %}" class="text-decoration-none text-reset">
+      <div class="card tilt h-100">
+        <div class="card-title">Payment Collection</div>
+        <div class="stat-val">{{ paid_percent }}%</div>
+        <p class="text-muted small mb-0">Collected ₹{{ total_paid }} &middot; Pending ₹{{ total_due }}</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <a href="{% url 'attendance_overview' %}" class="text-decoration-none text-reset">
+      <div class="card tilt h-100">
+        <div class="card-title">Attendance Overview</div>
+        <div class="stat-val">{% if avg_attendance is None %}-{% else %}{{ avg_attendance }}%{% endif %}</div>
+        <p class="text-muted small mb-0">Average attendance &middot; {{ low_count }} student(s) below 60%</p>
+      </div>
+    </a>
+  </div>
+  <div class="col-lg-4">
+    <div class="card tilt h-100">
+      <div class="card-title">Project Completion</div>
+      <div class="stat-val">{% if project_percent is None %}-{% else %}{{ project_percent }}%{% endif %}</div>
+      <p class="text-muted small mb-0">{{ project_approved }} of {{ project_total }} submissions approved</p>
+    </div>
+  </div>
 </div>
 {% endblock %}

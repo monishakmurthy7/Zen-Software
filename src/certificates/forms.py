@@ -1,5 +1,7 @@
 from django import forms
 
+from batches.models import Batch
+
 from .models import Certificate
 
 
@@ -20,11 +22,17 @@ class CertificateForm(forms.ModelForm):
         self.fields["student"].label_from_instance = (
             lambda s: f"{s.student_id} - {s.user.get_full_name() or s.user.username}"
         )
-        self.fields["batch"].queryset = self.fields["batch"].queryset.select_related(
-            "course"
+        self.fields["batch"].queryset = (
+            Batch.objects.filter(status=Batch.Status.COMPLETED)
+            .select_related("course")
+            .order_by("batch_code")
         )
         self.fields["batch"].label_from_instance = (
             lambda b: f"{b.batch_code} - {b.name} ({b.course.title})"
+        )
+        self.fields["batch"].help_text = (
+            "Only completed batches are listed. Certificates are issued after "
+            "the course is completed."
         )
         for field in self.fields.values():
             css = (

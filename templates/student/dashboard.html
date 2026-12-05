@@ -1,28 +1,53 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}My Dashboard{% endblock %}
 {% block content %}
-<div class="greeting">Welcome, <span>{{ user.first_name|default:user.username }}</span></div>
-<div class="sub">Here is your progress at Zen Software.</div>
+
+{% if pending_fee %}
+<div class="notice">
+  <i class="bi bi-exclamation-circle"></i>
+  <span>You have &#8377;{{ pending_fee }} in fees pending. <a href="{% url 'my_payments' %}">View payments</a></span>
+</div>
+{% endif %}
+
+<div class="hero">
+  <div>
+    <h1 class="hero-title">Welcome back,<br><span>{{ user.first_name|default:user.username }}</span></h1>
+    <p class="hero-sub">
+      {% if batches|length %}You are enrolled in {{ batches|length }} batch{{ batches|length|pluralize:"es" }} at ZEN. Keep going, and your certificate will follow.
+      {% else %}You are not in any batch yet. Your batches will appear here once you are enrolled.{% endif %}
+    </p>
+    <a href="{% url 'my_courses' %}" class="btn btn-primary btn-pill">My courses <i class="bi bi-arrow-right ms-1"></i></a>
+    <a href="{% url 'my_attendance' %}" class="btn btn-outline-primary btn-pill ms-1">Attendance</a>
+  </div>
+  <div class="hero-art">
+    <svg viewBox="0 0 300 240" role="img" aria-label="Decorative shapes">
+      <path d="M40 120C40 50 110 10 190 14C260 18 296 70 288 140C280 205 215 236 150 230C80 224 40 180 40 120Z" fill="#CCEBE7"/>
+      <path d="M18 100C18 45 62 14 112 16C70 40 52 80 60 130C66 160 82 180 100 192C50 182 18 150 18 100Z" fill="#F59E0B"/>
+      <path d="M62 118C62 62 120 30 188 34C246 38 272 84 266 140C260 192 208 214 152 208C98 202 62 168 62 118Z" fill="#FFFFFF"/>
+    </svg>
+<img src="{% static 'images/mark.png' %}" alt="ZEN" class="hero-logo">  </div>
+</div>
 
 <div class="stats-row">
   <div class="stat-pill">
     <div class="stat-icon-box icon-teal"><i class="bi bi-collection"></i></div>
-    <div><div class="stat-val">{{ batches|length }}</div><div class="stat-lbl">My batches</div></div>
+    <div><div class="stat-val"><span data-n="{{ batches|length }}">{{ batches|length }}</span></div><div class="stat-lbl">My batches</div></div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-gold"><i class="bi bi-calendar-check"></i></div>
     <div>
-      <div class="stat-val">{% if attendance_percent is None %}-{% else %}{{ attendance_percent }}%{% endif %}</div>
+      <div class="stat-val">{% if attendance_percent is None %}-{% else %}<span data-n="{{ attendance_percent }}">{{ attendance_percent }}</span>%{% endif %}</div>
       <div class="stat-lbl">Attendance</div>
     </div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-red"><i class="bi bi-credit-card"></i></div>
-    <div><div class="stat-val" style="color:var(--red)">₹{{ pending_fee|default:0 }}</div><div class="stat-lbl">Fee pending</div></div>
+    <div><div class="stat-val" style="color:var(--red)">&#8377;<span data-n="{{ pending_fee|default:0 }}">{{ pending_fee|default:0 }}</span></div><div class="stat-lbl">Fee pending</div></div>
   </div>
   <div class="stat-pill">
     <div class="stat-icon-box icon-teal"><i class="bi bi-award"></i></div>
-    <div><div class="stat-val">{{ certificate_count|default:0 }}</div><div class="stat-lbl">Certificates</div></div>
+    <div><div class="stat-val"><span data-n="{{ certificate_count|default:0 }}">{{ certificate_count|default:0 }}</span></div><div class="stat-lbl">Certificates</div></div>
   </div>
 </div>
 
@@ -54,4 +79,21 @@
     </table>
   </div>
 </div>
+
+<script>
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll("[data-n]").forEach(function (el) {
+    var target = parseFloat(el.dataset.n), original = el.textContent, start = null;
+    if (isNaN(target) || target === 0) return;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / 900, 1);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step); else el.textContent = original;
+    }
+    requestAnimationFrame(step);
+  });
+})();
+</script>
 {% endblock %}

@@ -16,12 +16,18 @@ def is_admin(user):
 
 
 def chat_partners(user):
-    """Admins chat with trainers, and trainers chat with admins."""
+    """Admin <-> trainers, trainer <-> admin and own students, student <-> own trainers."""
     active = User.objects.filter(is_active=True)
     if is_admin(user):
         return active.filter(role=User.Role.TRAINER)
     if user.role == User.Role.TRAINER:
-        return active.filter(Q(role=User.Role.ADMIN) | Q(is_superuser=True))
+        return active.filter(
+            Q(role=User.Role.ADMIN)
+            | Q(is_superuser=True)
+            | Q(student_profile__batches__trainer__user=user)
+        ).distinct()
+    if user.role == User.Role.STUDENT:
+        return active.filter(trainer_profile__batches__students__user=user).distinct()
     raise PermissionDenied
 
 
@@ -41,7 +47,15 @@ def chat_home(request):
     )
     for person in partners:
         person.unread = unread.get(person.pk, 0)
-    return render(request, "chat/home.html", {"partners": partners})
+
+    admins = [p for p in partners if is_admin(p)]
+    students = [p for p in partners if not is_admin(p) and p.role == User.Role.STUDENT]
+    trainers = [p for p in partners if not is_admin(p) and p.role == User.Role.TRAINER]
+    if request.user.role == User.Role.TRAINER and not request.user.is_superuser:
+        sections = [("Admin", admins), ("Students", students)]
+    else:
+        sections = [("Trainers", trainers)]
+    return render(request, "chat/home.html", {"sections": sections})
 
 
 @login_required

@@ -22,5 +22,5 @@ def role_required(*roles):
 
 
 admin_required = role_required("admin")
-staff_required = role_required("admin", "trainer")
+staff_required = role_required("trainer")
 student_required = role_required("student")

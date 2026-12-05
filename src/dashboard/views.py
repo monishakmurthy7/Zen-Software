@@ -11,14 +11,32 @@ def home(request):
 
     if role == "admin":
         from courses.models import Course
-        from payments.utils import get_dues
+        from notifications.reminders import attendance_rows, payment_rows
+        from projects.models import ProjectSubmission
         from students.models import Student
         from trainers.models import Trainer
+
+        pay = payment_rows()
+        fee = sum(r["fee"] for r in pay)
+        paid = sum(r["paid"] for r in pay)
+        att = [r for r in attendance_rows() if r["percent"] is not None]
+        subs = ProjectSubmission.objects.count()
+        approved = ProjectSubmission.objects.filter(status="approved").count()
 
         context["student_count"] = Student.objects.count()
         context["trainer_count"] = Trainer.objects.count()
         context["course_count"] = Course.objects.filter(is_active=True).count()
-        context["pending_count"] = sum(1 for r in get_dues() if r["pending"] > 0)
+        context["pending_count"] = sum(1 for r in pay if r["due"] > 0)
+        context["total_paid"] = paid
+        context["total_due"] = sum(r["due"] for r in pay)
+        context["paid_percent"] = round(paid * 100 / fee) if fee else 0
+        context["avg_attendance"] = (
+            round(sum(r["percent"] for r in att) / len(att)) if att else None
+        )
+        context["low_count"] = sum(1 for r in att if r["low"])
+        context["project_percent"] = round(approved * 100 / subs) if subs else None
+        context["project_approved"] = approved
+        context["project_total"] = subs
 
     elif role == "trainer":
         from students.models import Student

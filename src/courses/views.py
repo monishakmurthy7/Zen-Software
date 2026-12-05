@@ -12,8 +12,10 @@ from .models import Course
 def course_list(request):
     q = request.GET.get("q", "").strip()
     courses = Course.objects.order_by("-id")
-    if q:
-        courses = courses.filter(Q(course_code__icontains=q) | Q(title__icontains=q))
+    for term in q.split():
+        courses = courses.filter(
+            Q(course_code__icontains=term) | Q(title__icontains=term)
+        )
     return render(request, "courses/course_list.html", {"courses": courses, "q": q})
 
 

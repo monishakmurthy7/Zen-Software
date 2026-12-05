@@ -17,9 +17,9 @@ def _assignments_for(user):
     role = get_role(user)
     qs = Assignment.objects.select_related("batch__course")
     if role == "admin":
-        return qs
+            return qs.none()
     if role == "trainer":
-        return qs.filter(batch__trainer__user=user)
+            return qs.filter(batch__trainer__user=user)
     return qs.filter(batch__students__user=user)
 
 

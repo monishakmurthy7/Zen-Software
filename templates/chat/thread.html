@@ -1,12 +1,11 @@
 ﻿{% extends "base.html" %}
 {% block title %}Chat{% endblock %}
 {% block content %}
-<div class="d-flex align-items-center gap-2 mb-3">
-  <a href="{% url 'chat_home' %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+<div class="mb-3">
   <div class="section-title m-0">{{ other.get_full_name|default:other.username }}</div>
 </div>
 <div class="card" style="max-width:760px;">
-  <div id="chatBox" class="p-3" style="height:420px;overflow:auto;">
+  <div id="chatBox" class="p-3" style="height:420px;overflow:auto;" data-last="{{ last_id }}" data-poll="{% url 'chat_poll' other.pk %}">
     {% for m in chat_messages %}
     <div class="d-flex mb-2 {% if m.sender_id == user.pk %}justify-content-end{% endif %}">
       <div class="px-3 py-2 rounded-3 {% if m.sender_id == user.pk %}bg-primary text-white{% else %}bg-body-secondary{% endif %}" style="max-width:75%;">
@@ -27,7 +26,8 @@
 <script>
 (function () {
   var box = document.getElementById("chatBox");
-  var last = {{ last_id }};
+  var last = parseInt(box.dataset.last, 10) || 0;
+  var pollUrl = box.dataset.poll;
   box.scrollTop = box.scrollHeight;
 
   function add(m) {
@@ -49,7 +49,7 @@
   }
 
   function poll() {
-    fetch("{% url 'chat_poll' other.pk %}?after=" + last, { credentials: "same-origin" })
+    fetch(pollUrl + "?after=" + last, { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.items.length) return;

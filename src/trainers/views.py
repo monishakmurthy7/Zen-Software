@@ -12,15 +12,20 @@ from .models import Trainer
 def trainer_list(request):
     q = request.GET.get("q", "").strip()
     trainers = Trainer.objects.select_related("user").order_by("-id")
-    if q:
+    for term in q.split():
         trainers = trainers.filter(
-            Q(trainer_id__icontains=q)
-            | Q(user__first_name__icontains=q)
-            | Q(user__last_name__icontains=q)
-            | Q(user__email__icontains=q)
-            | Q(user__username__icontains=q)
-            | Q(specialization__icontains=q)
+            Q(trainer_id__icontains=term)
+            | Q(user__first_name__icontains=term)
+            | Q(user__last_name__icontains=term)
+            | Q(user__email__icontains=term)
+            | Q(user__username__icontains=term)
+            | Q(user__phone__icontains=term)
+            | Q(specialization__icontains=term)
+            | Q(batches__course__title__icontains=term)
+            | Q(batches__course__course_code__icontains=term)
+            | Q(batches__batch_code__icontains=term)
         )
+    trainers = trainers.distinct()
     return render(request, "trainers/trainer_list.html", {"trainers": trainers, "q": q})
 
 
