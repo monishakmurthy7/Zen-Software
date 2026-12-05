@@ -150,3 +150,4 @@ LOGIN_URL = "landing"
 LOGOUT_REDIRECT_URL = "landing"
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
